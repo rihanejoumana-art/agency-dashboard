@@ -303,8 +303,8 @@
       <div class="pill" id="modeBadge">Starter Mode (Add YouTube API Key for Live Creators)</div>
 
       <div class="search-row">
-        <input id="nicheInput" type="text" value="Budget desk setup" placeholder="Enter niche (e.g. budget desk setup, home gym, skincare)" />
-        <button id="searchBtn">Search YouTube &amp; Refresh</button>
+        <input id="nicheInput" type="text" value="Budget desk setup" placeholder="Enter video genre/topic (e.g. tech review, budget desk setup, home gym)" />
+        <button id="searchBtn">Search Genre Videos &amp; Refresh</button>
       </div>
     </header>
 
@@ -330,13 +330,13 @@
       </div>
 
       <div class="status-msg" id="statusMsg">
-        Filter by Min/Max Subs and Min/Max Avg Views. Tap "Check Avg Views" on any creator to calculate average views from recent uploads.
+        Searches videos matching your genre/topic first so creators don't need those words in their channel name.
       </div>
     </section>
 
     <section class="stats">
       <div class="stat">
-        <div class="label">Active Niche</div>
+        <div class="label">Active Genre</div>
         <div class="val" id="statNiche">Budget desk setup</div>
       </div>
       <div class="stat">
@@ -539,10 +539,11 @@
     function buildCreatorEmails(niche, creators, commPct) {
       return creators.map((creator, idx) => {
         const viewsText = creator.avgViews ? `, averaging ~${formatCount(creator.avgViews)} recent views` : "";
+        const sampleVideoText = creator.matchedVideoTitle ? ` (like "${creator.matchedVideoTitle}")` : "";
         const subject = `Working together on ${niche} brand deals (${creator.title})`;
         const body =
           `Hey ${creator.title},\n\n` +
-          `I've been watching your ${niche} videos (${formatCount(creator.subs, " subs")}${viewsText}) and really like your content. ` +
+          `I've been watching your ${niche} videos${sampleVideoText} (${formatCount(creator.subs, " subs")}${viewsText}) and really like your content. ` +
           `I help creators bring in paid brand sponsorships, handle the outreach and negotiation, and only take a ${commPct}% commission when a deal closes.\n\n` +
           `Would you be open to working together on upcoming sponsorships?\n\n` +
           `Best,\n` +
@@ -574,7 +575,7 @@
       const subject = `Sponsorship Partnership: ${brand && brand.name ? brand.name : "Brand"} x ${cName}`;
       const body =
         `Hi ${bName} partnerships team,\n\n` +
-        `I'm reaching out on behalf of ${cName}${cHandle}${cSubs}${cViews}, a creator in the ${niche} space who is already onboarded and ready for upcoming campaigns. ` +
+        `I'm reaching out on behalf of ${cName}${cHandle}${cSubs}${cViews}, a creator making ${niche} content who is already onboarded and ready for upcoming campaigns. ` +
         `Their audience aligns well with ${bCat}.\n\n` +
         `Would you be open to exploring a sponsored integration or campaign with ${cName}?\n\n` +
         `Best,\n` +
@@ -583,21 +584,30 @@
       return { subject, body };
     }
 
-    async function fetchYouTubeCreators(query, apiKey) {
-      const searchUrl =
-        `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&maxResults=50` +
+    // Searches VIDEOS matching the genre/topic first so creators don't need those words in their channel name
+    async function fetchYouTubeCreatorsByGenreVideos(query, apiKey) {
+      const videoSearchUrl =
+        `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=50` +
         `&q=${encodeURIComponent(query)}&key=${encodeURIComponent(apiKey)}`;
 
-      const searchRes = await fetch(searchUrl);
+      const searchRes = await fetch(videoSearchUrl);
       const searchData = await searchRes.json();
       if (!searchRes.ok) {
-        throw new Error(searchData.error?.message || "YouTube search failed");
+        throw new Error(searchData.error?.message || "YouTube video search failed");
       }
 
-      const channelIds = (searchData.items || [])
-        .map((item) => item.snippet?.channelId || item.id?.channelId)
-        .filter(Boolean);
+      const channelToSampleVideo = new Map();
+      for (const item of searchData.items || []) {
+        const chId = item.snippet?.channelId;
+        if (chId && !channelToSampleVideo.has(chId)) {
+          channelToSampleVideo.set(chId, {
+            channelTitle: item.snippet?.channelTitle || "Untitled Channel",
+            matchedVideoTitle: item.snippet?.title || ""
+          });
+        }
+      }
 
+      const channelIds = Array.from(channelToSampleVideo.keys());
       if (!channelIds.length) return [];
 
       const statsUrl =
@@ -611,16 +621,20 @@
       }
 
       return (statsData.items || [])
-        .map((ch) => ({
-          id: ch.id,
-          title: ch.snippet?.title || "Untitled Channel",
-          handle: ch.snippet?.customUrl || "",
-          subs: Number(ch.statistics?.subscriberCount || 0),
-          hiddenSubs: Boolean(ch.statistics?.hiddenSubscriberCount),
-          uploadsPlaylistId: ch.contentDetails?.relatedPlaylists?.uploads || "",
-          avgViews: null,
-          isClient: false
-        }))
+        .map((ch) => {
+          const sample = channelToSampleVideo.get(ch.id) || {};
+          return {
+            id: ch.id,
+            title: ch.snippet?.title || sample.channelTitle || "Untitled Channel",
+            handle: ch.snippet?.customUrl || "",
+            subs: Number(ch.statistics?.subscriberCount || 0),
+            hiddenSubs: Boolean(ch.statistics?.hiddenSubscriberCount),
+            uploadsPlaylistId: ch.contentDetails?.relatedPlaylists?.uploads || "",
+            matchedVideoTitle: sample.matchedVideoTitle || "",
+            avgViews: null,
+            isClient: false
+          };
+        })
         .filter((c) => !c.hiddenSubs);
     }
 
@@ -798,7 +812,7 @@
       $("statClients").textContent = onboardedCount;
       $("statCreators").textContent = state.creators.length;
       $("statBrands").textContent = state.brands.length;
-      $("subtitle").textContent = `Niche: ${state.niche} · ${onboardedCount} Clients · ${state.creators.length} Creators · ${state.brands.length} Brands`;
+      $("subtitle").textContent = `Genre: ${state.niche} · ${onboardedCount} Clients · ${state.creators.length} Creators · ${state.brands.length} Brands`;
 
       const hasKey = Boolean($("ytKeyInput").value.trim());
       $("modeBadge").textContent = hasKey ? "Live YouTube Data API v3 Active" : "Starter Mode (Add YouTube API Key for Live Creators)";
@@ -828,6 +842,7 @@
         const channelLink = c.id && !c.id.startsWith("creator_") && !c.id.startsWith("sample")
           ? `<a class="btn-link ghost" href="https://www.youtube.com/channel/${c.id}" target="_blank" rel="noopener">Open Channel</a>`
           : "";
+        const videoNote = c.matchedVideoTitle ? `<div class="handle">Video match: "${c.matchedVideoTitle}"</div>` : "";
         return `
           <div class="item">
             <div class="item-top">
@@ -837,6 +852,7 @@
               </div>
               <span class="badge ${c.isClient ? "client" : ""}">${c.isClient ? "Client" : "Creator"}</span>
             </div>
+            ${videoNote}
             <div class="metrics-row">
               <span class="badge">${formatCount(c.subs, " subs")}</span>
               <span class="badge views">${c.avgViews !== null && c.avgViews !== undefined ? "~" + formatCount(c.avgViews) + " avg views" : "Avg views: unchecked"}</span>
@@ -933,16 +949,16 @@
       if (!apiKey) {
         state.allLoadedCreators = mergeCreators(savedCreators, STARTER_CREATORS);
         applyFiltersAndRender();
-        $("statusMsg").textContent = "Showing sample creators with avg view estimates. Paste YouTube API key for live search.";
+        $("statusMsg").textContent = "Showing sample creators with avg view estimates. Paste YouTube API key to search live genre videos.";
         return;
       }
 
-      $("statusMsg").textContent = `Searching YouTube (up to 50 channels) for "${niche}"...`;
+      $("statusMsg").textContent = `Searching videos in genre "${niche}" to find creators...`;
       try {
-        const liveCreators = await fetchYouTubeCreators(niche, apiKey);
+        const liveCreators = await fetchYouTubeCreatorsByGenreVideos(niche, apiKey);
         state.allLoadedCreators = mergeCreators(savedCreators, liveCreators);
         applyFiltersAndRender();
-        $("statusMsg").textContent = `Loaded ${liveCreators.length} live channels. Tap "Check Avg Views" on channels to pull recent view averages.`;
+        $("statusMsg").textContent = `Found ${liveCreators.length} creators from "${niche}" videos. Tap "Check Avg Views" on any channel.`;
       } catch (err) {
         state.allLoadedCreators = mergeCreators(savedCreators, STARTER_CREATORS);
         applyFiltersAndRender();
