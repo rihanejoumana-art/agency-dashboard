@@ -362,10 +362,8 @@
       <button data-tab="addBrand">+ Add Brand</button>
     </div>
 
-    <!-- TAB 1: GMAIL TO CREATORS -->
     <section id="tab-gmailCreators" class="grid"></section>
 
-    <!-- TAB 2: GMAIL TO BRANDS -->
     <section id="tab-gmailBrands" class="hidden">
       <div class="card">
         <h3 style="margin-top:0;">Gmail Pitch to Brand (For an Onboarded Creator)</h3>
@@ -712,11 +710,10 @@
       const maxViews = maxViewsInputRaw === "" ? Infinity : Math.max(minViews, Number(maxViewsInputRaw));
 
       state.creators = state.allLoadedCreators.filter((c) => {
-        if (c.isClient) return true; // Keep onboarded clients visible
+        if (c.isClient) return true;
         const subsOk = c.subs >= minSubs && c.subs <= maxSubs;
         if (!subsOk) return false;
 
-        // Only filter by views if avgViews has been calculated/entered, or if minViews > 0
         if (c.avgViews !== null && c.avgViews !== undefined) {
           return c.avgViews >= minViews && c.avgViews <= maxViews;
         }
@@ -807,7 +804,6 @@
       $("modeBadge").textContent = hasKey ? "Live YouTube Data API v3 Active" : "Starter Mode (Add YouTube API Key for Live Creators)";
       $("modeBadge").className = hasKey ? "pill live" : "pill";
 
-      // TAB 1: Gmail to Creators
       $("tab-gmailCreators").innerHTML = state.creatorEmails.map((item, idx) => `
         <div class="item">
           <div class="item-top">
@@ -828,7 +824,6 @@
         </div>
       `).join("") || `<div class="card">No creators in this range. Adjust Min/Max Subs or Min/Max Avg Views and refresh.</div>`;
 
-      // YouTube Creators tab
       $("tab-creators").innerHTML = state.creators.map((c, idx) => {
         const channelLink = c.id && !c.id.startsWith("creator_") && !c.id.startsWith("sample")
           ? `<a class="btn-link ghost" href="https://www.youtube.com/channel/${c.id}" target="_blank" rel="noopener">Open Channel</a>`
@@ -858,7 +853,6 @@
         `;
       }).join("") || `<div class="card">No creators matched your sub/view filters.</div>`;
 
-      // Sponsor Brands tab
       $("tab-brands").innerHTML = state.brands.map((b, idx) => `
         <div class="item">
           <div class="item-top">
