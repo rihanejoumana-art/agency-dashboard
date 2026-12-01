@@ -126,6 +126,14 @@
       min-width: 200px;
     }
 
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
     .pill {
       display: inline-block;
       font-size: 0.78rem;
@@ -216,6 +224,12 @@
       font-size: 0.85rem;
     }
 
+    .metrics-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .badge {
       font-size: 0.76rem;
       padding: 3px 8px;
@@ -223,6 +237,11 @@
       background: rgba(34, 211, 238, 0.14);
       color: #a5f3fc;
       white-space: nowrap;
+    }
+
+    .badge.views {
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
     }
 
     .badge.client {
@@ -292,17 +311,26 @@
     <section class="card">
       <div class="api-bar">
         <input id="ytKeyInput" type="password" placeholder="Paste YouTube Data API v3 Key here" />
-        <label for="minSubsInput" class="sub" style="margin:0;">Min Subs:</label>
-        <input id="minSubsInput" type="number" value="5000" min="0" step="1000" style="width:115px;" />
-        <label for="maxSubsInput" class="sub" style="margin:0;">Max Subs:</label>
-        <input id="maxSubsInput" type="number" value="250000" min="100" step="10000" style="width:125px;" />
         <label for="commInput" class="sub" style="margin:0;">Cut %:</label>
         <input id="commInput" type="number" value="20" min="1" max="80" step="1" style="width:70px;" />
         <button id="saveKeysBtn" class="small">Save Settings</button>
         <button id="clearKeysBtn" class="small secondary">Clear Key</button>
       </div>
+
+      <div class="filter-group">
+        <label for="minSubsInput" class="sub" style="margin:0;">Min Subs:</label>
+        <input id="minSubsInput" type="number" value="5000" min="0" step="1000" style="width:110px;" />
+        <label for="maxSubsInput" class="sub" style="margin:0;">Max Subs:</label>
+        <input id="maxSubsInput" type="number" value="250000" min="100" step="10000" style="width:120px;" />
+
+        <label for="minViewsInput" class="sub" style="margin:0;">Min Avg Views:</label>
+        <input id="minViewsInput" type="number" value="0" min="0" step="1000" style="width:115px;" />
+        <label for="maxViewsInput" class="sub" style="margin:0;">Max Avg Views:</label>
+        <input id="maxViewsInput" type="number" value="500000" min="0" step="5000" style="width:120px;" />
+      </div>
+
       <div class="status-msg" id="statusMsg">
-        Step 1: Use "Gmail to Creators" to get creators on board. Step 2: Use "Gmail to Brands" to pitch brands for an onboarded client.
+        Filter by Min/Max Subs and Min/Max Avg Views. Tap "Check Avg Views" on any creator to calculate average views from recent uploads.
       </div>
     </section>
 
@@ -334,10 +362,10 @@
       <button data-tab="addBrand">+ Add Brand</button>
     </div>
 
-    <!-- TAB 1: GMAIL TO CREATORS (GET THEM ON BOARD FIRST) -->
+    <!-- TAB 1: GMAIL TO CREATORS -->
     <section id="tab-gmailCreators" class="grid"></section>
 
-    <!-- TAB 2: GMAIL TO BRANDS (PITCH BRAND FOR AN ONBOARDED CREATOR CLIENT) -->
+    <!-- TAB 2: GMAIL TO BRANDS -->
     <section id="tab-gmailBrands" class="hidden">
       <div class="card">
         <h3 style="margin-top:0;">Gmail Pitch to Brand (For an Onboarded Creator)</h3>
@@ -396,8 +424,8 @@
         <input id="newCreatorName" type="text" placeholder="Creator / Channel Name (required)" />
         <input id="newCreatorHandle" type="text" placeholder="Handle (e.g. @creatorhandle)" />
         <input id="newCreatorSubs" type="number" placeholder="Subscribers (e.g. 45000)" />
+        <input id="newCreatorAvgViews" type="number" placeholder="Avg recent views (optional, e.g. 12000)" />
         <input id="newCreatorEmail" type="email" placeholder="Creator email (optional)" />
-        <input id="newCreatorExcl" type="text" placeholder="Exclusive category to avoid (optional)" />
         <input id="newCreatorChannelId" type="text" placeholder="YouTube Channel ID (optional)" />
       </div>
       <label style="display:flex; align-items:center; gap:8px; margin-top:12px; cursor:pointer; font-size:0.9rem;">
@@ -427,6 +455,8 @@
     const STORAGE_KEY_YT = "agency_yt_api_key_v1";
     const STORAGE_KEY_MIN_SUBS = "agency_min_subs_v1";
     const STORAGE_KEY_MAX_SUBS = "agency_max_subs_v1";
+    const STORAGE_KEY_MIN_VIEWS = "agency_min_views_v1";
+    const STORAGE_KEY_MAX_VIEWS = "agency_max_views_v1";
     const STORAGE_KEY_COMM = "agency_comm_pct_v1";
     const STORAGE_KEY_CUSTOM_BRANDS = "agency_custom_brands_v1";
     const STORAGE_KEY_SAVED_CREATORS = "agency_saved_creators_v1";
@@ -452,14 +482,15 @@
     ];
 
     const STARTER_CREATORS = [
-      { id: "sample1", title: "Minimal Setup Lab", handle: "@minimalsetuplab", subs: 88500, exclusiveCategory: "", isClient: false },
-      { id: "sample2", title: "Everyday Carry & Gear", handle: "@edcgearhub", subs: 134000, exclusiveCategory: "", isClient: false },
-      { id: "sample3", title: "Home Studio Notes", handle: "@homestudionotes", subs: 61200, exclusiveCategory: "", isClient: false },
-      { id: "sample4", title: "Desk & Tech Nook", handle: "@desktechnook", subs: 42000, exclusiveCategory: "", isClient: false }
+      { id: "sample1", title: "Minimal Setup Lab", handle: "@minimalsetuplab", subs: 88500, avgViews: 24000, isClient: false },
+      { id: "sample2", title: "Everyday Carry & Gear", handle: "@edcgearhub", subs: 134000, avgViews: 41000, isClient: false },
+      { id: "sample3", title: "Home Studio Notes", handle: "@homestudionotes", subs: 61200, avgViews: 15500, isClient: false },
+      { id: "sample4", title: "Desk & Tech Nook", handle: "@desktechnook", subs: 42000, avgViews: 9800, isClient: false }
     ];
 
     let state = {
       niche: "Budget desk setup",
+      allLoadedCreators: [],
       creators: [],
       brands: [],
       creatorEmails: []
@@ -467,11 +498,12 @@
 
     const $ = (id) => document.getElementById(id);
 
-    function formatSubs(n) {
-      if (!n && n !== 0) return "N/A";
-      if (n >= 1000000) return (n / 1000000).toFixed(1) + "M subs";
-      if (n >= 1000) return Math.round(n / 1000) + "K subs";
-      return n + " subs";
+    function formatCount(n, suffix = "") {
+      if (n === null || n === undefined || Number.isNaN(Number(n))) return "N/A";
+      const num = Number(n);
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + "M" + suffix;
+      if (num >= 1000) return Math.round(num / 1000) + "K" + suffix;
+      return num + suffix;
     }
 
     function getSavedCreators() {
@@ -508,10 +540,11 @@
 
     function buildCreatorEmails(niche, creators, commPct) {
       return creators.map((creator, idx) => {
+        const viewsText = creator.avgViews ? `, averaging ~${formatCount(creator.avgViews)} recent views` : "";
         const subject = `Working together on ${niche} brand deals (${creator.title})`;
         const body =
           `Hey ${creator.title},\n\n` +
-          `I've been watching your ${niche} videos (${formatSubs(creator.subs)}) and really like your style. ` +
+          `I've been watching your ${niche} videos (${formatCount(creator.subs, " subs")}${viewsText}) and really like your content. ` +
           `I help creators bring in paid brand sponsorships, handle the outreach and negotiation, and only take a ${commPct}% commission when a deal closes.\n\n` +
           `Would you be open to working together on upcoming sponsorships?\n\n` +
           `Best,\n` +
@@ -534,7 +567,8 @@
 
     function buildBrandPitchDraft(creator, brand, niche) {
       const cName = creator ? creator.title : "[Select an Onboarded Creator]";
-      const cSubs = creator && creator.subs ? ` (${formatSubs(creator.subs)})` : "";
+      const cSubs = creator && creator.subs ? ` (${formatCount(creator.subs, " subs")})` : "";
+      const cViews = creator && creator.avgViews ? ` averaging ~${formatCount(creator.avgViews)} recent views` : "";
       const cHandle = creator && creator.handle ? ` ${creator.handle}` : "";
       const bName = brand && brand.name ? brand.name : "there";
       const bCat = brand && brand.category ? brand.category : niche;
@@ -542,8 +576,8 @@
       const subject = `Sponsorship Partnership: ${brand && brand.name ? brand.name : "Brand"} x ${cName}`;
       const body =
         `Hi ${bName} partnerships team,\n\n` +
-        `I'm reaching out on behalf of ${cName}${cHandle}${cSubs}, a creator in the ${niche} space who is already onboarded and ready for upcoming campaigns. ` +
-        `Their audience is a great match for ${bCat}.\n\n` +
+        `I'm reaching out on behalf of ${cName}${cHandle}${cSubs}${cViews}, a creator in the ${niche} space who is already onboarded and ready for upcoming campaigns. ` +
+        `Their audience aligns well with ${bCat}.\n\n` +
         `Would you be open to exploring a sponsored integration or campaign with ${cName}?\n\n` +
         `Best,\n` +
         `[Your Name]`;
@@ -551,7 +585,7 @@
       return { subject, body };
     }
 
-    async function fetchYouTubeCreators(query, apiKey, minSubs, maxSubs) {
+    async function fetchYouTubeCreators(query, apiKey) {
       const searchUrl =
         `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&maxResults=50` +
         `&q=${encodeURIComponent(query)}&key=${encodeURIComponent(apiKey)}`;
@@ -569,7 +603,7 @@
       if (!channelIds.length) return [];
 
       const statsUrl =
-        `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics` +
+        `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails` +
         `&id=${encodeURIComponent(channelIds.join(","))}&key=${encodeURIComponent(apiKey)}`;
 
       const statsRes = await fetch(statsUrl);
@@ -585,15 +619,78 @@
           handle: ch.snippet?.customUrl || "",
           subs: Number(ch.statistics?.subscriberCount || 0),
           hiddenSubs: Boolean(ch.statistics?.hiddenSubscriberCount),
-          exclusiveCategory: "",
+          uploadsPlaylistId: ch.contentDetails?.relatedPlaylists?.uploads || "",
+          avgViews: null,
           isClient: false
         }))
-        .filter((c) => !c.hiddenSubs && c.subs >= minSubs && c.subs <= maxSubs);
+        .filter((c) => !c.hiddenSubs);
     }
+
+    async function fetchChannelAvgViews(creator, apiKey) {
+      const targetChannelId = creator.channelId || (creator.id && !creator.id.startsWith("creator_") && !creator.id.startsWith("sample") ? creator.id : "");
+      if (!targetChannelId) {
+        throw new Error("No YouTube Channel ID on this creator");
+      }
+
+      let uploadsId = creator.uploadsPlaylistId;
+      if (!uploadsId) {
+        const chUrl = `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${encodeURIComponent(targetChannelId)}&key=${encodeURIComponent(apiKey)}`;
+        const chRes = await fetch(chUrl);
+        const chData = await chRes.json();
+        if (!chRes.ok) throw new Error(chData.error?.message || "Channel lookup failed");
+        uploadsId = chData.items?.[0]?.contentDetails?.relatedPlaylists?.uploads || "";
+      }
+      if (!uploadsId) throw new Error("Uploads playlist not found");
+
+      const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${encodeURIComponent(uploadsId)}&maxResults=8&key=${encodeURIComponent(apiKey)}`;
+      const plRes = await fetch(plUrl);
+      const plData = await plRes.json();
+      if (!plRes.ok) throw new Error(plData.error?.message || "Recent videos lookup failed");
+
+      const videoIds = (plData.items || []).map((it) => it.contentDetails?.videoId).filter(Boolean);
+      if (!videoIds.length) return 0;
+
+      const vidUrl = `https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${encodeURIComponent(videoIds.join(","))}&key=${encodeURIComponent(apiKey)}`;
+      const vidRes = await fetch(vidUrl);
+      const vidData = await vidRes.json();
+      if (!vidRes.ok) throw new Error(vidData.error?.message || "Video views lookup failed");
+
+      const viewsList = (vidData.items || []).map((v) => Number(v.statistics?.viewCount || 0));
+      if (!viewsList.length) return 0;
+      const sum = viewsList.reduce((acc, n) => acc + n, 0);
+      return Math.round(sum / viewsList.length);
+    }
+
+    window.checkCreatorAvgViews = async function (creatorIdx) {
+      const creator = state.creators[creatorIdx];
+      const apiKey = $("ytKeyInput").value.trim();
+      if (!creator) return;
+      if (!apiKey) {
+        $("statusMsg").textContent = "Paste your YouTube Data API v3 key above first to check recent video views.";
+        return;
+      }
+
+      $("statusMsg").textContent = `Checking average recent views for ${creator.title}...`;
+      try {
+        const avg = await fetchChannelAvgViews(creator, apiKey);
+        creator.avgViews = avg;
+
+        const saved = getSavedCreators();
+        const savedIdx = saved.findIndex((s) => (s.id && s.id === creator.id) || s.title.toLowerCase() === creator.title.toLowerCase());
+        if (savedIdx >= 0) {
+          saved[savedIdx].avgViews = avg;
+          setSavedCreators(saved);
+        }
+
+        applyFiltersAndRender();
+        $("statusMsg").textContent = `${creator.title} averages ~${avg.toLocaleString()} views across recent uploads.`;
+      } catch (err) {
+        $("statusMsg").textContent = `Could not fetch views for ${creator.title}: ${err.message}`;
+      }
+    };
 
     function mergeCreators(savedCreators, searchedCreators) {
       const map = new Map();
-      // Keep onboarded clients even if outside search sub range; filter searched creators by min/max
       for (const c of savedCreators) {
         const key = `${(c.id || "").toLowerCase()}|${(c.handle || "").toLowerCase()}|${c.title.toLowerCase()}`;
         map.set(key, c);
@@ -607,6 +704,28 @@
       return Array.from(map.values());
     }
 
+    function applyFiltersAndRender() {
+      const minSubs = Math.max(0, Number($("minSubsInput").value) || 0);
+      const maxSubs = Math.max(minSubs, Number($("maxSubsInput").value) || 250000);
+      const minViews = Math.max(0, Number($("minViewsInput").value) || 0);
+      const maxViewsInputRaw = $("maxViewsInput").value.trim();
+      const maxViews = maxViewsInputRaw === "" ? Infinity : Math.max(minViews, Number(maxViewsInputRaw));
+
+      state.creators = state.allLoadedCreators.filter((c) => {
+        if (c.isClient) return true; // Keep onboarded clients visible
+        const subsOk = c.subs >= minSubs && c.subs <= maxSubs;
+        if (!subsOk) return false;
+
+        // Only filter by views if avgViews has been calculated/entered, or if minViews > 0
+        if (c.avgViews !== null && c.avgViews !== undefined) {
+          return c.avgViews >= minViews && c.avgViews <= maxViews;
+        }
+        return minViews === 0;
+      });
+
+      render();
+    }
+
     function populateBrandPitchComposer(keepCustomBrand = false) {
       const onboardedClients = state.creators.filter((c) => Boolean(c.isClient));
       const clientSelect = $("clientSelect");
@@ -614,7 +733,7 @@
 
       const prevClientId = clientSelect.value;
       clientSelect.innerHTML = onboardedClients.length
-        ? onboardedClients.map((c) => `<option value="${c.id}">${c.title} (${formatSubs(c.subs)})</option>`).join("")
+        ? onboardedClients.map((c) => `<option value="${c.id}">${c.title} (${formatCount(c.subs, " subs")})</option>`).join("")
         : `<option value="">No onboarded clients yet — add one or click Mark Client</option>`;
 
       if (prevClientId && onboardedClients.some((c) => c.id === prevClientId)) {
@@ -694,7 +813,7 @@
           <div class="item-top">
             <div>
               <div class="title">${item.creator.title}</div>
-              <div class="handle">${item.creator.handle || "Creator"} · ${formatSubs(item.creator.subs)}</div>
+              <div class="handle">${item.creator.handle || "Creator"} · ${formatCount(item.creator.subs, " subs")}${item.creator.avgViews ? " · ~" + formatCount(item.creator.avgViews) + " avg views" : ""}</div>
             </div>
             <span class="badge ${item.creator.isClient ? "client" : ""}">${item.creator.isClient ? "Client" : "Creator"}</span>
           </div>
@@ -707,7 +826,7 @@
             <a class="btn-link ghost" href="${item.findContactUrl}" target="_blank" rel="noopener">Find Email</a>
           </div>
         </div>
-      `).join("") || `<div class="card">No creators in this subscriber range. Lower Min Subs or raise Max Subs and click Search.</div>`;
+      `).join("") || `<div class="card">No creators in this range. Adjust Min/Max Subs or Min/Max Avg Views and refresh.</div>`;
 
       // YouTube Creators tab
       $("tab-creators").innerHTML = state.creators.map((c, idx) => {
@@ -721,9 +840,14 @@
                 <div class="title">${c.title}</div>
                 <div class="handle">${c.handle || "YouTube Channel"}</div>
               </div>
-              <span class="badge ${c.isClient ? "client" : ""}">${c.isClient ? "Client · " : ""}${formatSubs(c.subs)}</span>
+              <span class="badge ${c.isClient ? "client" : ""}">${c.isClient ? "Client" : "Creator"}</span>
+            </div>
+            <div class="metrics-row">
+              <span class="badge">${formatCount(c.subs, " subs")}</span>
+              <span class="badge views">${c.avgViews !== null && c.avgViews !== undefined ? "~" + formatCount(c.avgViews) + " avg views" : "Avg views: unchecked"}</span>
             </div>
             <div class="actions">
+              <button class="small secondary" onclick="checkCreatorAvgViews(${idx})">Check Avg Views</button>
               <button class="small ${c.isClient ? "secondary" : ""}" onclick="toggleClientStatus(${idx})">
                 ${c.isClient ? "Unmark Client" : "Mark Onboarded Client"}
               </button>
@@ -732,7 +856,7 @@
             </div>
           </div>
         `;
-      }).join("") || `<div class="card">No creators matched Min/Max subs for this search.</div>`;
+      }).join("") || `<div class="card">No creators matched your sub/view filters.</div>`;
 
       // Sponsor Brands tab
       $("tab-brands").innerHTML = state.brands.map((b, idx) => `
@@ -762,9 +886,7 @@
 
       const saved = getSavedCreators();
       const matchIdx = saved.findIndex(
-        (s) =>
-          (s.id && s.id === target.id) ||
-          s.title.toLowerCase() === target.title.toLowerCase()
+        (s) => (s.id && s.id === target.id) || s.title.toLowerCase() === target.title.toLowerCase()
       );
 
       if (matchIdx >= 0) {
@@ -773,7 +895,7 @@
         saved.unshift({ ...target, isClient: updatedFlag });
       }
       setSavedCreators(saved);
-      render();
+      applyFiltersAndRender();
       $("statusMsg").textContent = updatedFlag
         ? `Marked "${target.title}" as an onboarded client.`
         : `Removed "${target.title}" from onboarded clients.`;
@@ -809,32 +931,29 @@
     async function runSearch() {
       const niche = $("nicheInput").value.trim() || "Budget desk setup";
       const apiKey = $("ytKeyInput").value.trim();
-      let minSubs = Math.max(0, Number($("minSubsInput").value) || 0);
-      let maxSubs = Math.max(minSubs, Number($("maxSubsInput").value) || 250000);
       const savedCreators = getSavedCreators();
 
       state.niche = niche;
       state.brands = getAllBrands();
 
       if (!apiKey) {
-        const sample = STARTER_CREATORS.filter((c) => c.subs >= minSubs && c.subs <= maxSubs);
-        state.creators = mergeCreators(savedCreators, sample);
-        $("statusMsg").textContent = `Showing creators between ${minSubs.toLocaleString()} and ${maxSubs.toLocaleString()} subs. Paste YouTube API key for live search.`;
-        render();
+        state.allLoadedCreators = mergeCreators(savedCreators, STARTER_CREATORS);
+        applyFiltersAndRender();
+        $("statusMsg").textContent = "Showing sample creators with avg view estimates. Paste YouTube API key for live search.";
         return;
       }
 
-      $("statusMsg").textContent = `Searching YouTube (up to 50 channels) for "${niche}" (${minSubs.toLocaleString()}–${maxSubs.toLocaleString()} subs)...`;
+      $("statusMsg").textContent = `Searching YouTube (up to 50 channels) for "${niche}"...`;
       try {
-        const liveCreators = await fetchYouTubeCreators(niche, apiKey, minSubs, maxSubs);
-        state.creators = mergeCreators(savedCreators, liveCreators);
-        $("statusMsg").textContent = `Found ${liveCreators.length} live creators (${minSubs.toLocaleString()}–${maxSubs.toLocaleString()} subs) + ${savedCreators.length} saved creator(s).`;
+        const liveCreators = await fetchYouTubeCreators(niche, apiKey);
+        state.allLoadedCreators = mergeCreators(savedCreators, liveCreators);
+        applyFiltersAndRender();
+        $("statusMsg").textContent = `Loaded ${liveCreators.length} live channels. Tap "Check Avg Views" on channels to pull recent view averages.`;
       } catch (err) {
-        const sample = STARTER_CREATORS.filter((c) => c.subs >= minSubs && c.subs <= maxSubs);
-        state.creators = mergeCreators(savedCreators, sample);
-        $("statusMsg").textContent = `YouTube API note (${err.message}). Showing saved/sample creators in range.`;
+        state.allLoadedCreators = mergeCreators(savedCreators, STARTER_CREATORS);
+        applyFiltersAndRender();
+        $("statusMsg").textContent = `YouTube API note (${err.message}). Showing saved/sample creators.`;
       }
-      render();
     }
 
     $("clientSelect").addEventListener("change", () => populateBrandPitchComposer(true));
@@ -868,12 +987,19 @@
       $("statusMsg").textContent = "Copied brand pitch to clipboard.";
     });
 
-    $("saveKeysBtn").addEventListener("click", () => {
+    function saveAllSettings() {
       localStorage.setItem(STORAGE_KEY_YT, $("ytKeyInput").value.trim());
       localStorage.setItem(STORAGE_KEY_MIN_SUBS, String(Math.max(0, Number($("minSubsInput").value) || 0)));
       localStorage.setItem(STORAGE_KEY_MAX_SUBS, String(Math.max(0, Number($("maxSubsInput").value) || 250000)));
+      localStorage.setItem(STORAGE_KEY_MIN_VIEWS, String(Math.max(0, Number($("minViewsInput").value) || 0)));
+      localStorage.setItem(STORAGE_KEY_MAX_VIEWS, $("maxViewsInput").value.trim());
       localStorage.setItem(STORAGE_KEY_COMM, String(Number($("commInput").value) || 20));
-      runSearch();
+    }
+
+    $("saveKeysBtn").addEventListener("click", () => {
+      saveAllSettings();
+      applyFiltersAndRender();
+      $("statusMsg").textContent = "Saved subscriber and view filters.";
     });
 
     $("clearKeysBtn").addEventListener("click", () => {
@@ -882,9 +1008,15 @@
       runSearch();
     });
 
-    $("searchBtn").addEventListener("click", runSearch);
+    $("searchBtn").addEventListener("click", () => {
+      saveAllSettings();
+      runSearch();
+    });
     $("nicheInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") runSearch();
+      if (e.key === "Enter") {
+        saveAllSettings();
+        runSearch();
+      }
     });
 
     $("addCreatorBtn").addEventListener("click", () => {
@@ -896,14 +1028,15 @@
       let rawHandle = $("newCreatorHandle").value.trim();
       if (rawHandle && !rawHandle.startsWith("@")) rawHandle = "@" + rawHandle;
 
+      const avgViewsRaw = $("newCreatorAvgViews").value.trim();
       const isClient = Boolean($("newCreatorIsClient").checked);
       const newCreator = {
         id: "creator_" + Date.now(),
         title,
         handle: rawHandle,
         subs: Math.max(0, Number($("newCreatorSubs").value) || 0),
+        avgViews: avgViewsRaw === "" ? null : Math.max(0, Number(avgViewsRaw) || 0),
         email: $("newCreatorEmail").value.trim(),
-        exclusiveCategory: $("newCreatorExcl").value.trim(),
         channelId: $("newCreatorChannelId").value.trim(),
         isClient
       };
@@ -915,8 +1048,8 @@
       $("newCreatorName").value = "";
       $("newCreatorHandle").value = "";
       $("newCreatorSubs").value = "";
+      $("newCreatorAvgViews").value = "";
       $("newCreatorEmail").value = "";
-      $("newCreatorExcl").value = "";
       $("newCreatorChannelId").value = "";
       $("newCreatorIsClient").checked = true;
 
@@ -966,11 +1099,15 @@
 
     $("ytKeyInput").value = localStorage.getItem(STORAGE_KEY_YT) || "";
     const savedMinSubs = localStorage.getItem(STORAGE_KEY_MIN_SUBS);
-    if (savedMinSubs) $("minSubsInput").value = savedMinSubs;
+    if (savedMinSubs !== null) $("minSubsInput").value = savedMinSubs;
     const savedMaxSubs = localStorage.getItem(STORAGE_KEY_MAX_SUBS);
-    if (savedMaxSubs) $("maxSubsInput").value = savedMaxSubs;
+    if (savedMaxSubs !== null) $("maxSubsInput").value = savedMaxSubs;
+    const savedMinViews = localStorage.getItem(STORAGE_KEY_MIN_VIEWS);
+    if (savedMinViews !== null) $("minViewsInput").value = savedMinViews;
+    const savedMaxViews = localStorage.getItem(STORAGE_KEY_MAX_VIEWS);
+    if (savedMaxViews !== null) $("maxViewsInput").value = savedMaxViews;
     const savedComm = localStorage.getItem(STORAGE_KEY_COMM);
-    if (savedComm) $("commInput").value = savedComm;
+    if (savedComm !== null) $("commInput").value = savedComm;
 
     runSearch();
   </script>
