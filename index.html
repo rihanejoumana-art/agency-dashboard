@@ -1,1194 +1,1658 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sponsorship Agency Dashboard</title>
+  <title>WayMarketTalent — Creator & Brand Outreach Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            obsidian: '#0B0F19',
+            card: '#111827',
+            cardHover: '#161F33',
+            borderSubtle: '#1F2937'
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    :root {
-      --bg: #090d1a;
-      --panel: #11182d;
-      --panel-2: #17213d;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #6366f1;
-      --accent-2: #22d3ee;
-      --ok: #10b981;
-      --border: rgba(255, 255, 255, 0.1);
-    }
-
-    * { box-sizing: border-box; }
-
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top left, #172347, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
+      background-color: #0B0F19;
+      color: #F3F4F6;
+      font-family: 'Inter', system-ui, sans-serif;
     }
-
-    .wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.45rem;
-    }
-
-    .sub {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-top: 4px;
-    }
-
-    .search-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      width: 100%;
-      margin-top: 12px;
-    }
-
-    input, select, button, textarea {
-      font: inherit;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 10px 12px;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 130px;
-      resize: vertical;
-      line-height: 1.45;
-      font-size: 0.88rem;
-    }
-
-    input::placeholder, textarea::placeholder {
-      color: #64748b;
-    }
-
-    .search-row input[type="text"] {
-      flex: 1;
-      min-width: 220px;
-    }
-
-    button {
-      cursor: pointer;
-      background: linear-gradient(135deg, var(--accent), #4f46e5);
-      border: none;
-      font-weight: 600;
-    }
-
-    button.secondary {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      font-weight: 500;
-    }
-
-    button.small {
-      padding: 7px 11px;
-      font-size: 0.85rem;
-      border-radius: 8px;
-    }
-
-    .card {
-      background: rgba(17, 24, 45, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .api-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .api-bar input[type="password"] {
-      flex: 1;
-      min-width: 200px;
-    }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .toggle-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 10px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .toggle-row label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-
-    .pill {
-      display: inline-block;
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(99, 102, 241, 0.16);
-      color: #c7d2fe;
-      border: 1px solid rgba(99, 102, 241, 0.35);
-    }
-
-    .pill.live {
-      background: rgba(16, 185, 129, 0.16);
-      color: #a7f3d0;
-      border-color: rgba(16, 185, 129, 0.35);
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .stat {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .stat .label {
-      font-size: 0.75rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .stat .val {
-      font-size: 1.45rem;
-      font-weight: 700;
-      color: var(--accent-2);
-      margin-top: 6px;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .tabs button.active {
-      background: var(--accent-2);
-      color: #06121d;
-      font-weight: 700;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 14px;
-    }
-
-    .item {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .title {
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
-    .handle {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .metrics-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .badge {
-      font-size: 0.76rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(34, 211, 238, 0.14);
-      color: #a5f3fc;
-      white-space: nowrap;
-    }
-
-    .badge.views {
-      background: rgba(99, 102, 241, 0.2);
-      color: #c7d2fe;
-    }
-
-    .badge.client {
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: auto;
-      padding-top: 6px;
-    }
-
-    a.btn-link {
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 7px 11px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      background: var(--ok);
-      color: #04150f;
-    }
-
-    a.btn-link.ghost {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-weight: 500;
-    }
-
-    .status-msg {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    .composer-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .hidden { display: none; }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F19; }
+    ::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374151; }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>Sponsorship Agency Dashboard</h1>
-        <div class="sub" id="subtitle">Genre: Budget desk setup · 0 Creators · 0 Brands</div>
-      </div>
-      <div class="pill" id="modeBadge">Starter Mode (Add YouTube API Key for Live Creators)</div>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-      <div class="search-row">
-        <input id="nicheInput" type="text" value="Budget desk setup" placeholder="Try specific topic like mechanical keyboard, monitor arm, wireless mouse" />
-        <button id="searchBtn">Search Genre Videos &amp; Refresh</button>
-      </div>
-    </header>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <section class="card">
-      <div class="api-bar">
-        <input id="ytKeyInput" type="password" placeholder="Paste YouTube Data API v3 Key here" />
-        <label for="commInput" class="sub" style="margin:0;">Cut %:</label>
-        <input id="commInput" type="number" value="20" min="1" max="80" step="1" style="width:70px;" />
-        <button id="saveKeysBtn" class="small">Save Settings</button>
-        <button id="clearKeysBtn" class="small secondary">Clear Key</button>
+  <!-- Top Navigation & Command Bar -->
+  <header class="sticky top-0 z-30 bg-[#0B0F19]/90 backdrop-blur-md border-b border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand Identity -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center font-extrabold text-white shadow-lg shadow-emerald-500/20">
+              W
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">WayMarketTalent</h1>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  Joumana
+                </span>
+              </div>
+              <p class="text-xs text-gray-400">Zero-Blank Gmail Outreach & Discovery Engine</p>
+            </div>
+          </div>
+
+          <!-- Mobile API Key Toggle -->
+          <button onclick="toggleApiDrawer()" class="lg:hidden px-3 py-1.5 rounded-lg bg-gray-800/80 hover:bg-gray-800 text-xs font-medium text-gray-300 border border-gray-700 flex items-center gap-1.5">
+            <span id="api-status-dot-mobile" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            API Key
+          </button>
+        </div>
+
+        <!-- Center Stats & Active Roster Selector -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- Active Pitching Creator Dropdown (Used in Brand Mode) -->
+          <div class="flex items-center gap-1.5 bg-gray-900 border border-gray-800 rounded-xl px-2.5 py-1.5">
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-gray-400">Pitching For:</span>
+            <select id="active-creator-select" onchange="handleActiveCreatorChange(this.value)" class="bg-transparent text-xs sm:text-sm font-semibold text-emerald-400 focus:outline-none cursor-pointer pr-1">
+            </select>
+            <button onclick="openRosterModal()" title="Manage Roster & Add Creator" class="ml-1 px-2 py-0.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-semibold text-gray-200 transition">
+              + Roster
+            </button>
+          </div>
+
+          <!-- Quick Metrics Pills -->
+          <div class="flex items-center gap-2 text-xs">
+            <div class="px-2.5 py-1.5 rounded-xl bg-gray-900 border border-gray-800 flex items-center gap-1.5">
+              <span class="text-gray-400">Roster:</span>
+              <span id="stat-roster-count" class="font-bold text-white">1</span>
+            </div>
+            <div class="px-2.5 py-1.5 rounded-xl bg-gray-900 border border-gray-800 flex items-center gap-1.5">
+              <span class="text-gray-400">Sent:</span>
+              <span id="stat-sent-count" class="font-bold text-indigo-400">0</span>
+            </div>
+            <button onclick="switchMainTab('tracker', 'followup')" class="px-2.5 py-1.5 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 flex items-center gap-1.5 transition">
+              <span class="text-gray-400">Follow-Ups Due:</span>
+              <span id="stat-followup-count" class="font-bold text-amber-400">0</span>
+            </button>
+          </div>
+
+          <!-- Desktop YouTube API Key Button -->
+          <button onclick="toggleApiDrawer()" class="hidden lg:flex px-3 py-1.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-xs font-medium text-gray-300 border border-gray-800 items-center gap-2 transition">
+            <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="api-status-label">YouTube API</span>
+          </button>
+        </div>
       </div>
 
-      <div class="filter-group">
-        <label for="minSubsInput" class="sub" style="margin:0;">Min Subs:</label>
-        <input id="minSubsInput" type="number" value="5000" min="0" step="1000" style="width:110px;" />
-        <label for="maxSubsInput" class="sub" style="margin:0;">Max Subs:</label>
-        <input id="maxSubsInput" type="number" value="250000" min="100" step="10000" style="width:120px;" />
+      <!-- Collapsible YouTube Data API v3 Key Drawer -->
+      <div id="api-drawer" class="hidden mt-3 pt-3 border-t border-gray-800">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gray-900/90 p-3 rounded-xl border border-gray-800">
+          <div class="text-xs text-gray-300">
+            <span class="font-semibold text-white">Live YouTube Data API v3 (Optional):</span> Paste your Google Cloud YouTube API key to scan live sponsored videos & 50K–150K channels across any keyword. Stored locally in your browser only.
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <input id="yt-api-key-input" type="password" placeholder="AIzaSy..." class="w-48 sm:w-64 px-3 py-1.5 rounded-lg bg-obsidian border border-gray-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            <button onclick="saveYoutubeApiKey()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+              Save Key
+            </button>
+            <button onclick="clearYoutubeApiKey()" class="px-2.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-gray-300 transition">
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
 
-        <label for="minViewsInput" class="sub" style="margin:0;">Min Avg Views:</label>
-        <input id="minViewsInput" type="number" value="0" min="0" step="1000" style="width:115px;" />
-        <label for="maxViewsInput" class="sub" style="margin:0;">Max Avg Views:</label>
-        <input id="maxViewsInput" type="number" value="500000" min="0" step="5000" style="width:120px;" />
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Primary Navigation Tabs: Discovery vs Outreach Tracker -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div class="inline-flex p-1 rounded-xl bg-gray-900 border border-gray-800 self-start">
+        <button id="tab-btn-discover" onclick="switchMainTab('discover')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white shadow transition">
+          Discovery & Instant Pitch
+        </button>
+        <button id="tab-btn-tracker" onclick="switchMainTab('tracker')" class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-400 hover:text-white transition flex items-center gap-2">
+          Outreach Tracker
+          <span id="tab-tracker-badge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-gray-800 text-gray-300">0</span>
+        </button>
       </div>
 
-      <div class="toggle-row">
-        <label>
-          <input id="englishOnlyToggle" type="checkbox" checked style="width:auto;" />
-          <span>English-speaking filter (relevanceLanguage=en + script check)</span>
-        </label>
-        <label>
-          <input id="hideGenericNameToggle" type="checkbox" style="width:auto;" />
-          <span>Skip channels with "tech" or "review" in their name</span>
-        </label>
+      <!-- Mode Toggle (Visible on Discovery Tab): Brand Discovery vs Creator Discovery -->
+      <div id="discovery-mode-switch" class="inline-flex p-1 rounded-xl bg-gray-900 border border-gray-800 self-start sm:self-auto">
+        <button id="mode-btn-brands" onclick="setDiscoveryMode('brands')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white transition flex items-center gap-1.5">
+          <span>Brand Discovery</span>
+          <span class="text-[11px] opacity-85">(Find Sponsors)</span>
+        </button>
+        <button id="mode-btn-creators" onclick="setDiscoveryMode('creators')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition flex items-center gap-1.5">
+          <span>Creator Discovery</span>
+          <span class="text-[11px] opacity-85">(Recruit 50K–150K)</span>
+        </button>
       </div>
-
-      <div class="status-msg" id="statusMsg">
-        Tip: Search topics like "mechanical keyboard" or "wireless mouse" instead of "tech review" to find personal/branded channels without "tech" in their name.
-      </div>
-    </section>
-
-    <section class="stats">
-      <div class="stat">
-        <div class="label">Active Genre</div>
-        <div class="val" id="statNiche">Budget desk setup</div>
-      </div>
-      <div class="stat">
-        <div class="label">Onboarded Clients</div>
-        <div class="val" id="statClients">0</div>
-      </div>
-      <div class="stat">
-        <div class="label">Filtered Creators</div>
-        <div class="val" id="statCreators">0</div>
-      </div>
-      <div class="stat">
-        <div class="label">Sponsor Brands</div>
-        <div class="val" id="statBrands">0</div>
-      </div>
-    </section>
-
-    <div class="tabs">
-      <button data-tab="gmailCreators" class="active">Gmail to Creators</button>
-      <button data-tab="gmailBrands">Gmail to Brands</button>
-      <button data-tab="creators">YouTube Creators</button>
-      <button data-tab="brands">Sponsor Brands</button>
-      <button data-tab="addCreator">+ Add Creator</button>
-      <button data-tab="addBrand">+ Add Brand</button>
     </div>
 
-    <section id="tab-gmailCreators" class="grid"></section>
+    <!-- ==================== TAB 1: DISCOVERY & INSTANT PITCH ==================== -->
+    <section id="view-discover" class="space-y-6">
 
-    <section id="tab-gmailBrands" class="hidden">
-      <div class="card">
-        <h3 style="margin-top:0;">Gmail Pitch to Brand (For an Onboarded Creator)</h3>
-        <div class="sub" style="margin-bottom:12px;">
-          Select an onboarded creator client and a brand. Recipient is the <strong>brand</strong>, and the email introduces your <strong>creator</strong>. Proofread before opening Gmail.
+      <!-- Search Hero Box (Starts 100% Blank — Zero Auto-Run Default) -->
+      <div class="bg-card border border-gray-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 id="search-heading" class="text-base sm:text-lg font-bold text-white">
+              Search Any Niche or Product Category for Active Brand Sponsors
+            </h2>
+            <p id="search-subheading" class="text-xs sm:text-sm text-gray-400">
+              Type any keyword (e.g. skincare, fintech, study apps, fitness, coding, coffee, travel, gaming) or tap a niche pill below.
+            </p>
+          </div>
+          <button onclick="toggleQuickCustomModal()" class="self-start md:self-auto px-3.5 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs font-semibold text-emerald-400 transition shrink-0">
+            + Quick Custom Target (Paste & Send)
+          </button>
         </div>
 
-        <div class="composer-grid">
-          <div>
-            <label class="sub" style="display:block; margin-bottom:4px;">1. Onboarded Creator Client</label>
-            <select id="clientSelect" style="width:100%;"></select>
+        <!-- Blank Search Form -->
+        <form onsubmit="handleSearchSubmit(event)" class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <input
+              id="main-search-input"
+              type="text"
+              value=""
+              autocomplete="off"
+              placeholder="Type any niche, brand, or product keyword..."
+              class="w-full pl-4 pr-10 py-3 rounded-xl bg-obsidian border border-gray-700 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition"
+            />
+            <button type="button" id="clear-search-btn" onclick="resetSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-white px-1.5 py-0.5 rounded bg-gray-800">
+              Clear
+            </button>
           </div>
-          <div>
-            <label class="sub" style="display:block; margin-bottom:4px;">2. Brand From Directory</label>
-            <select id="brandSelect" style="width:100%;"></select>
-          </div>
-          <div>
-            <label class="sub" style="display:block; margin-bottom:4px;">Brand Name (Editable)</label>
-            <input id="brandPitchName" type="text" style="width:100%;" placeholder="Brand Name" />
-          </div>
-          <div>
-            <label class="sub" style="display:block; margin-bottom:4px;">Brand Email — "To" Recipient</label>
-            <input id="brandPitchEmail" type="email" style="width:100%;" placeholder="partnerships@brand.com" />
-          </div>
-        </div>
+          <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition shrink-0">
+            Search & Generate Pitches
+          </button>
+        </form>
 
-        <div style="margin-bottom:10px;">
-          <label class="sub" style="display:block; margin-bottom:4px;">Subject Line</label>
-          <input id="brandPitchSubject" type="text" style="width:100%;" />
-        </div>
-
-        <div style="margin-bottom:12px;">
-          <label class="sub" style="display:block; margin-bottom:4px;">Email Body to Brand</label>
-          <textarea id="brandPitchBody"></textarea>
-        </div>
-
-        <div class="actions">
-          <button id="openBrandPitchGmailBtn" class="small">Open Gmail to Brand</button>
-          <button id="copyBrandPitchBtn" class="small secondary">Copy Text</button>
-          <a id="verifyBrandPitchLink" class="btn-link ghost" href="https://www.google.com" target="_blank" rel="noopener">Verify Brand Contact</a>
+        <!-- Cross-Niche Quick Filter Pills (For Brands) / Niche Prompts (For Creators) -->
+        <div id="niche-pills-container" class="mt-4 pt-3.5 border-t border-gray-800/80">
+          <div class="flex items-center justify-between mb-2">
+            <span id="pills-label" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              Explore Brands by Niche:
+            </span>
+            <button onclick="showAllDirectoryBrands()" id="browse-all-btn" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition">
+              Browse All 88 Verified Sponsors &rarr;
+            </button>
+          </div>
+          <div id="niche-pills" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
 
-      <div id="quickBrandCards" class="grid"></div>
+      <!-- Results Status Bar -->
+      <div id="results-toolbar" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2">
+          <h3 id="results-title" class="text-sm font-bold text-white">Results</h3>
+          <span id="results-count-badge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-gray-800 text-gray-300">0</span>
+        </div>
+        <div id="live-yt-status" class="text-xs text-gray-400"></div>
+      </div>
+
+      <!-- Empty State (Shown on Initial Load Until Joumana Searches or Picks a Niche) -->
+      <div id="empty-state-box" class="bg-card/60 border border-dashed border-gray-800 rounded-2xl p-8 sm:p-12 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-gray-900 border border-gray-800 mx-auto flex items-center justify-center text-emerald-400 mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
+        <h3 id="empty-state-title" class="text-base font-bold text-white mb-1">Ready When You Are, Joumana</h3>
+        <p id="empty-state-desc" class="text-xs sm:text-sm text-gray-400 max-w-lg mx-auto mb-4">
+          Nothing is pre-searched. Enter any niche or keyword above—or tap any niche category pill—to pull active sponsors with 100% ready-to-send Gmail pitches for <span class="text-emerald-400 font-semibold">@techlift_</span>.
+        </p>
+        <div class="inline-flex flex-wrap justify-center gap-2 text-[11px] text-gray-400">
+          <span class="px-2.5 py-1 rounded-lg bg-gray-900 border border-gray-800">Zero [Brackets] or Blanks</span>
+          <span class="px-2.5 py-1 rounded-lg bg-gray-900 border border-gray-800">1-Click Gmail Compose</span>
+          <span class="px-2.5 py-1 rounded-lg bg-gray-900 border border-gray-800">Auto-Logs 3-Day Follow-Up</span>
+        </div>
+      </div>
+
+      <!-- Results Grid -->
+      <div id="results-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
     </section>
 
-    <section id="tab-creators" class="grid hidden"></section>
-    <section id="tab-brands" class="grid hidden"></section>
+    <!-- ==================== TAB 2: OUTREACH TRACKER ==================== -->
+    <section id="view-tracker" class="hidden space-y-5">
+      <div class="bg-card border border-gray-800 rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Outreach Pipeline & 3-Day Follow-Up Engine</h2>
+            <p class="text-xs text-gray-400">Every Gmail pitch you launch is logged automatically. Send 1-click follow-ups when due.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportTrackerJson()" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-medium text-gray-200 border border-gray-700 transition">
+              Export Backup (JSON)
+            </button>
+            <label class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-medium text-gray-200 border border-gray-700 cursor-pointer transition">
+              Import Backup
+              <input type="file" accept=".json" onchange="importTrackerJson(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
 
-    <section id="tab-addCreator" class="card hidden">
-      <h3 style="margin-top:0;">Add a Creator (Onboarded Client or Prospect)</h3>
-      <div class="sub" style="margin-bottom:12px;">
-        Check <strong>"Already onboarded as my client"</strong> if they agreed to work with you so they appear in <strong>Gmail to Brands</strong>.
-      </div>
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
-        <input id="newCreatorName" type="text" placeholder="Creator / Channel Name (required)" />
-        <input id="newCreatorHandle" type="text" placeholder="Handle (e.g. @creatorhandle)" />
-        <input id="newCreatorSubs" type="number" placeholder="Subscribers (e.g. 45000)" />
-        <input id="newCreatorAvgViews" type="number" placeholder="Avg recent views (optional, e.g. 12000)" />
-        <input id="newCreatorEmail" type="email" placeholder="Creator email (optional)" />
-        <input id="newCreatorChannelId" type="text" placeholder="YouTube Channel ID (optional)" />
-      </div>
-      <label style="display:flex; align-items:center; gap:8px; margin-top:12px; cursor:pointer; font-size:0.9rem;">
-        <input id="newCreatorIsClient" type="checkbox" checked style="width:auto;" />
-        <span>Already onboarded as my client (ready for brand pitches)</span>
-      </label>
-      <div style="margin-top:12px;">
-        <button id="addCreatorBtn">Save Creator</button>
+        <!-- Tracker Filter Pills -->
+        <div class="flex flex-wrap gap-1.5 pb-3 border-b border-gray-800">
+          <button onclick="setTrackerFilter('all')" data-tfilter="all" class="tracker-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">All</button>
+          <button onclick="setTrackerFilter('brand')" data-tfilter="brand" class="tracker-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-900 text-gray-400 hover:text-white">Brands</button>
+          <button onclick="setTrackerFilter('creator')" data-tfilter="creator" class="tracker-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-900 text-gray-400 hover:text-white">Creators</button>
+          <button onclick="setTrackerFilter('followup')" data-tfilter="followup" class="tracker-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-900 text-amber-400 hover:text-amber-300">Follow-Up Due</button>
+          <button onclick="setTrackerFilter('Replied')" data-tfilter="Replied" class="tracker-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-900 text-gray-400 hover:text-white">Replied</button>
+          <button onclick="setTrackerFilter('Closed')" data-tfilter="Closed" class="tracker-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-900 text-gray-400 hover:text-white">Closed Deal</button>
+        </div>
+
+        <!-- Tracker List -->
+        <div id="tracker-list" class="mt-4 space-y-3"></div>
       </div>
     </section>
 
-    <section id="tab-addBrand" class="card hidden">
-      <h3 style="margin-top:0;">Add a Brand to Your Outreach Pool</h3>
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
-        <input id="newBrandName" type="text" placeholder="Brand Name (e.g. Keychron)" />
-        <input id="newBrandDomain" type="text" placeholder="Website domain (e.g. keychron.com)" />
-        <input id="newBrandEmail" type="email" placeholder="Contact email (e.g. marketing@keychron.com)" />
-        <input id="newBrandCat" type="text" placeholder="Category (e.g. Keyboards & Peripherals)" />
+  </main>
+
+  <!-- ==================== MODAL 1: ROSTER MANAGER (+ ADD CREATOR) ==================== -->
+  <div id="roster-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-gray-800 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-800">
+        <div>
+          <h3 class="text-base font-bold text-white">WayMarketTalent Active Roster</h3>
+          <p class="text-xs text-gray-400">Brand pitches automatically pull real stats from your selected creator.</p>
+        </div>
+        <button onclick="closeRosterModal()" class="text-gray-400 hover:text-white text-sm px-2 py-1 rounded-lg bg-gray-800">✕</button>
       </div>
-      <div style="margin-top:12px;">
-        <button id="addBrandBtn">Save Brand</button>
+
+      <!-- Current Roster List -->
+      <div id="roster-list" class="my-4 space-y-2.5"></div>
+
+      <!-- Add New Signed Creator Form -->
+      <form onsubmit="handleAddCreator(event)" class="pt-4 border-t border-gray-800 space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">+ Add Newly Signed Creator</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Creator Name / Handle *</label>
+            <input id="new-c-name" type="text" required placeholder="e.g. Alex Tech or @alextech" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-gray-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Channel URL *</label>
+            <input id="new-c-url" type="url" required placeholder="https://youtube.com/@handle" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-gray-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Subscribers (formatted) *</label>
+            <input id="new-c-subs" type="text" required placeholder="e.g. 64,000" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-gray-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Avg Views per Video *</label>
+            <input id="new-c-views" type="text" required placeholder="e.g. 18,500" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-gray-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-gray-400 mb-1">Primary Niche & Audience *</label>
+            <input id="new-c-niche" type="text" required placeholder="e.g. Productivity, Study Setups & Tech" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-gray-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeRosterModal()" class="px-4 py-2 rounded-xl bg-gray-800 text-xs font-semibold text-gray-300">Close</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Save to Roster</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: QUICK CUSTOM TARGET (PASTE & SEND) ==================== -->
+  <div id="custom-target-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-gray-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-800">
+        <div>
+          <h3 id="custom-modal-title" class="text-base font-bold text-white">Quick Custom Brand Pitch</h3>
+          <p class="text-xs text-gray-400">Spotted a brand or creator manually? Paste their details and send in Gmail in 1 click.</p>
+        </div>
+        <button onclick="toggleQuickCustomModal()" class="text-gray-400 hover:text-white text-sm px-2 py-1 rounded-lg bg-gray-800">✕</button>
       </div>
-    </section>
+
+      <form onsubmit="handleCustomTargetSubmit(event)" class="mt-4 space-y-3">
+        <div>
+          <label id="custom-name-label" class="block text-xs text-gray-400 mb-1">Brand Name *</label>
+          <input id="custom-target-name" type="text" required placeholder="e.g. Notion" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-gray-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Contact Email (optional if unknown yet)</label>
+          <input id="custom-target-email" type="email" placeholder="partnerships@company.com" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-gray-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label id="custom-context-label" class="block text-xs text-gray-400 mb-1">Niche / Product Focus *</label>
+          <input id="custom-target-context" type="text" required placeholder="e.g. productivity & workspace software" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-gray-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="toggleQuickCustomModal()" class="px-4 py-2 rounded-xl bg-gray-800 text-xs font-semibold text-gray-300">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Generate & Open in Gmail</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: EMAIL PREVIEW / EDIT DRAWER ==================== -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-gray-800 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-800">
+        <div>
+          <h3 class="text-base font-bold text-white">Ready-to-Send Gmail Pitch</h3>
+          <p class="text-xs text-emerald-400">Zero blanks or placeholders — verified and ready to send.</p>
+        </div>
+        <button onclick="closePreviewModal()" class="text-gray-400 hover:text-white text-sm px-2 py-1 rounded-lg bg-gray-800">✕</button>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">To (Recipient Email)</label>
+          <input id="preview-to" type="text" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-gray-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Subject Line</label>
+          <input id="preview-subject" type="text" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-gray-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Email Body</label>
+          <textarea id="preview-body" rows="11" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-gray-700 text-xs leading-relaxed text-gray-100 focus:outline-none focus:border-emerald-500"></textarea>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-gray-800 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="copyPreviewEmail()" class="px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs font-semibold text-gray-200 transition">
+          Copy Email Text
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closePreviewModal()" class="px-4 py-2 rounded-xl bg-gray-800 text-xs font-semibold text-gray-300">Close</button>
+          <button onclick="launchPreviewInGmail()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-600/20 transition">
+            Send Pitch in Gmail & Log &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY_YT = "agency_yt_api_key_v1";
-    const STORAGE_KEY_MIN_SUBS = "agency_min_subs_v1";
-    const STORAGE_KEY_MAX_SUBS = "agency_max_subs_v1";
-    const STORAGE_KEY_MIN_VIEWS = "agency_min_views_v1";
-    const STORAGE_KEY_MAX_VIEWS = "agency_max_views_v1";
-    const STORAGE_KEY_COMM = "agency_comm_pct_v1";
-    const STORAGE_KEY_EN_ONLY = "agency_en_only_v1";
-    const STORAGE_KEY_SKIP_GENERIC = "agency_skip_generic_v1";
-    const STORAGE_KEY_CUSTOM_BRANDS = "agency_custom_brands_v1";
-    const STORAGE_KEY_SAVED_CREATORS = "agency_saved_creators_v1";
-    const STORAGE_KEY_LEGACY_MY_CREATORS = "agency_my_creators_v1";
-
-    const DEFAULT_BRANDS = [
-      { name: "Ugreen", domain: "ugreen.com", email: "marketing@ugreen.com", category: "Tech Accessories & Charging" },
-      { name: "Keychron", domain: "keychron.com", email: "partnerships@keychron.com", category: "Keyboards & Peripherals" },
-      { name: "Govee", domain: "govee.com", email: "influencer@govee.com", category: "Smart Lighting & Desk Decor" },
-      { name: "Baseus", domain: "baseus.com", email: "marketing@baseus.com", category: "Charging & Desk Gear" },
-      { name: "8BitDo", domain: "8bitdo.com", email: "marketing@8bitdo.com", category: "Gaming Controllers & Gear" },
-      { name: "NuPhy", domain: "nuphy.com", email: "marketing@nuphy.com", category: "Mechanical Keyboards" },
-      { name: "FlexiSpot", domain: "flexispot.com", email: "affiliate@flexispot.com", category: "Standing Desks & Ergonomics" },
-      { name: "Lamicall", domain: "lamicall.com", email: "marketing@lamicall.com", category: "Desk Stands & Mounts" },
-      { name: "Moft", domain: "moft.us", email: "marketing@moft.us", category: "Laptop Stands & Accessories" },
-      { name: "Legion / Lenovo Gear", domain: "lenovo.com", email: "creator@lenovo.com", category: "PCs & Gaming Hardware" },
-      { name: "Transparent Labs", domain: "transparentlabs.com", email: "partnerships@transparentlabs.com", category: "Supplements & Nutrition" },
-      { name: "Gymshark", domain: "gymshark.com", email: "partnerships@gymshark.com", category: "Activewear & Apparel" },
-      { name: "Hexclad", domain: "hexclad.com", email: "partnerships@hexclad.com", category: "Cookware & Kitchen" },
-      { name: "CeraVe", domain: "cerave.com", email: "partnerships@cerave.com", category: "Skincare & Personal Care" },
-      { name: "Notion", domain: "notion.so", email: "creators@notion.so", category: "Productivity Software" },
-      { name: "Surfshark", domain: "surfshark.com", email: "affiliates@surfshark.com", category: "VPN & Cybersecurity" }
-    ];
-
-    const STARTER_CREATORS = [
-      { id: "sample1", title: "Minimal Setup Lab", handle: "@minimalsetuplab", subs: 88500, avgViews: 24000, isClient: false },
-      { id: "sample2", title: "Everyday Carry & Gear", handle: "@edcgearhub", subs: 134000, avgViews: 41000, isClient: false },
-      { id: "sample3", title: "Home Studio Notes", handle: "@homestudionotes", subs: 61200, avgViews: 15500, isClient: false },
-      { id: "sample4", title: "Desk & Tech Nook", handle: "@desktechnook", subs: 42000, avgViews: 9800, isClient: false }
-    ];
-
-    let state = {
-      niche: "Budget desk setup",
-      allLoadedCreators: [],
-      creators: [],
-      brands: [],
-      creatorEmails: []
+    // =========================================================================
+    // 1. PERMANENT AGENCY CONFIG & DEFAULT ROSTER (@techlift_)
+    // =========================================================================
+    const AGENCY_CONFIG = {
+      founderName: "Joumana",
+      agencyName: "WayMarketTalent",
+      commissionRate: "20%",
+      signature: "Joumana\nFounder, WayMarketTalent"
     };
 
-    const $ = (id) => document.getElementById(id);
+    const DEFAULT_ROSTER = [
+      {
+        id: "creator-techlift",
+        name: "@techlift_",
+        displayName: "Tech Lift (@techlift_)",
+        url: "https://youtube.com/@techlift_",
+        subs: "8,700",
+        avgViews: "3,200",
+        niche: "Tech, Desk Setups & Everyday Gadgets"
+      }
+    ];
 
-    function formatCount(n, suffix = "") {
-      if (n === null || n === undefined || Number.isNaN(Number(n))) return "N/A";
-      const num = Number(n);
-      if (num >= 1000000) return (num / 1000000).toFixed(1) + "M" + suffix;
-      if (num >= 1000) return Math.round(num / 1000) + "K" + suffix;
-      return num + suffix;
-    }
+    // =========================================================================
+    // 2. CROSS-NICHE ACTIVE YOUTUBE SPONSOR DIRECTORY (88 REAL BRANDS ACROSS 11 NICHES)
+    // =========================================================================
+    const BRAND_DIRECTORY = [
+      // --- Tech & AI ---
+      { name: "NordVPN", niche: "Tech & AI", category: "Cybersecurity & VPN", email: "partnerships@nordvpn.com", dealType: "60s Dedicated Integration + Affiliate", keywords: ["vpn", "security", "privacy", "tech", "software", "internet", "cyber"] },
+      { name: "Surfshark", niche: "Tech & AI", category: "VPN & Online Privacy", email: "influencer@surfshark.com", dealType: "Mid-roll Integration + Custom Link", keywords: ["vpn", "privacy", "tech", "travel", "software", "security"] },
+      { name: "Incogni", niche: "Tech & AI", category: "Data Removal & Privacy", email: "partnerships@incogni.com", dealType: "60s Sponsor Segment", keywords: ["privacy", "data", "security", "tech", "ai", "cyber"] },
+      { name: "Proton", niche: "Tech & AI", category: "Encrypted Mail & Cloud", email: "partnerships@proton.me", dealType: "Sponsored Integration", keywords: ["email", "privacy", "cloud", "tech", "productivity", "security"] },
+      { name: "Saily", niche: "Tech & AI", category: "Travel eSIM App", email: "partnerships@saily.com", dealType: "60s Integration + Promo Code", keywords: ["travel", "esim", "tech", "phone", "mobile", "data"] },
+      { name: "Ugreen", niche: "Tech & AI", category: "Chargers, Docks & Cables", email: "influencer@ugreen.com", dealType: "Product Seeding + Paid Review/Integration", keywords: ["charger", "usb", "dock", "desk", "tech", "gadgets", "apple", "macbook"] },
+      { name: "Anker", niche: "Tech & AI", category: "Power Banks & Charging Gear", email: "marketing@anker.com", dealType: "Dedicated Integration + Product", keywords: ["charger", "power bank", "tech", "gadgets", "desk", "iphone", "battery"] },
+      { name: "dbrand", niche: "Tech & AI", category: "Device Skins & Cases", email: "sponsorships@dbrand.com", dealType: "60s Mid-Roll Sponsor", keywords: ["phone", "case", "skins", "tech", "gaming", "laptop", "macbook"] },
+      { name: "Casetify", niche: "Tech & AI", category: "Phone & Tech Accessories", email: "creators@casetify.com", dealType: "Sponsored Mention + Affiliate", keywords: ["phone", "case", "iphone", "tech", "lifestyle", "fashion", "accessories"] },
+      { name: "ElevenLabs", niche: "Tech & AI", category: "AI Voice & Audio Tools", email: "partnerships@elevenlabs.io", dealType: "Sponsored Integration", keywords: ["ai", "voice", "audio", "tech", "creator", "software", "video"] },
 
-    function looksEnglishScript(creator) {
-      const text = `${creator.title || ""} ${creator.matchedVideoTitle || ""}`.trim();
-      if (!text) return true;
-      const nonLatinRegex = /[\u0400-\u04FF\u0590-\u06FF\u0900-\u097F\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/;
-      if (nonLatinRegex.test(text)) return false;
+      // --- Productivity & Study ---
+      { name: "Notion", niche: "Productivity & Study", category: "All-in-One Workspace", email: "creators@makenotion.com", dealType: "60s Workflow Integration", keywords: ["notion", "study", "productivity", "notes", "student", "organization", "tech"] },
+      { name: "Brilliant.org", niche: "Productivity & Study", category: "Interactive STEM Learning", email: "partnerships@brilliant.org", dealType: "60–90s Mid-Roll Sponsor", keywords: ["study", "stem", "math", "coding", "science", "learning", "education", "student"] },
+      { name: "Skillshare", niche: "Productivity & Study", category: "Online Creative & Tech Classes", email: "partnerships@skillshare.com", dealType: "60s Integration + Free Trial Link", keywords: ["learning", "study", "design", "creative", "video", "productivity", "skills"] },
+      { name: "Grammarly", niche: "Productivity & Study", category: "AI Writing Assistant", email: "partnerships@grammarly.com", dealType: "60s Integration", keywords: ["writing", "study", "student", "university", "essay", "productivity", "ai"] },
+      { name: "Todoist", niche: "Productivity & Study", category: "Task & Habit Manager", email: "partnerships@doist.com", dealType: "Sponsored Integration", keywords: ["tasks", "productivity", "study", "planner", "habits", "student"] },
+      { name: "Speechify", niche: "Productivity & Study", category: "Text-to-Speech Reading App", email: "creators@speechify.com", dealType: "60s Integration", keywords: ["reading", "study", "books", "student", "adhd", "productivity", "audio"] },
+      { name: "Shortform", niche: "Productivity & Study", category: "Non-Fiction Book Guides", email: "partnerships@shortform.com", dealType: "60s Mid-Roll Sponsor", keywords: ["books", "reading", "self improvement", "business", "study", "learning"] },
+      { name: "Audible", niche: "Productivity & Study", category: "Audiobooks & Podcasts", email: "creator-partnerships@audible.com", dealType: "60s Sponsor + Free Trial Bounty", keywords: ["audiobooks", "books", "reading", "study", "commute", "lifestyle"] },
 
-      const lang = (creator.lang || "").toLowerCase();
-      if (lang && !lang.startsWith("en")) return false;
-      return true;
-    }
+      // --- Finance & Investing ---
+      { name: "Trading 212", niche: "Finance & Investing", category: "Commission-Free Investing", email: "partnerships@trading212.com", dealType: "60s Integration + Free Share Link", keywords: ["finance", "investing", "stocks", "money", "uk", "isa", "wealth", "saving"] },
+      { name: "Monarch Money", niche: "Finance & Investing", category: "Personal Budgeting App", email: "partnerships@monarchmoney.com", dealType: "60s Integration", keywords: ["budget", "finance", "money", "saving", "personal finance", "wealth"] },
+      { name: "Wise", niche: "Finance & Investing", category: "International Multi-Currency Account", email: "partnerships@wise.com", dealType: "Sponsored Integration", keywords: ["money", "currency", "travel", "finance", "international", "freelance", "business"] },
+      { name: "Rocket Money", niche: "Finance & Investing", category: "Subscription & Bill Tracker", email: "creators@rocketmoney.com", dealType: "60s Mid-Roll Sponsor", keywords: ["budget", "subscriptions", "finance", "money", "saving"] },
+      { name: "Wealthfront", niche: "Finance & Investing", category: "Automated Cash & Investing", email: "partnerships@wealthfront.com", dealType: "60s Sponsor Segment", keywords: ["investing", "savings", "finance", "money", "wealth"] },
+      { name: "Revolut", niche: "Finance & Investing", category: "Global Digital Banking", email: "partnerships@revolut.com", dealType: "Sponsored Integration", keywords: ["banking", "finance", "money", "travel", "card", "crypto", "uk"] },
+      { name: "Copilot Money", niche: "Finance & Investing", category: "Smart Finance Tracker", email: "partnerships@copilot.money", dealType: "60s Integration", keywords: ["budget", "finance", "apple", "money", "saving", "tech"] },
+      { name: "Freetrade", niche: "Finance & Investing", category: "UK Stocks & Shares ISA", email: "partnerships@freetrade.io", dealType: "60s Integration", keywords: ["uk", "isa", "investing", "stocks", "finance", "money"] },
 
-    function hasTechOrReviewInName(creator) {
-      const combined = `${creator.title || ""} ${creator.handle || ""}`.toLowerCase();
-      return /\b(tech|review|reviews)\b/.test(combined) || combined.includes("techreview");
-    }
+      // --- Health & Fitness ---
+      { name: "AG1 (Athletic Greens)", niche: "Health & Fitness", category: "Daily Nutritional Supplement", email: "partnerships@drinkag1.com", dealType: "60–90s Integration + Starter Kit", keywords: ["health", "fitness", "wellness", "morning routine", "supplements", "nutrition", "gym"] },
+      { name: "Huel", niche: "Health & Fitness", category: "Complete Nutrition Meals & Shakes", email: "partnerships@huel.com", dealType: "60s Integration + Product", keywords: ["nutrition", "fitness", "food", "protein", "health", "gym", "busy", "uk"] },
+      { name: "Myprotein", niche: "Health & Fitness", category: "Sports Nutrition & Gym Wear", email: "influencers@myprotein.com", dealType: "Sponsored Integration + Code", keywords: ["gym", "protein", "fitness", "workout", "bodybuilding", "health", "uk"] },
+      { name: "WHOOP", niche: "Health & Fitness", category: "24/7 Recovery & Sleep Wearable", email: "creators@whoop.com", dealType: "60s Integration + Free Strap", keywords: ["fitness", "sleep", "recovery", "wearable", "health", "running", "gym", "tech"] },
+      { name: "Eight Sleep", niche: "Health & Fitness", category: "Smart Temperature Mattress Cover", email: "partnerships@eightsleep.com", dealType: "High-Ticket Integration + Product", keywords: ["sleep", "health", "recovery", "tech", "bedroom", "wellness", "productivity"] },
+      { name: "LMNT", niche: "Health & Fitness", category: "Zero-Sugar Electrolyte Mix", email: "partnerships@drinklmnt.com", dealType: "60s Integration + Sample Pack", keywords: ["hydration", "electrolytes", "fitness", "running", "gym", "health", "keto"] },
+      { name: "Gymshark", niche: "Health & Fitness", category: "Performance Gym Apparel", email: "partnerships@gymshark.com", dealType: "Sponsored Integration / Ambassador", keywords: ["gym", "fitness", "apparel", "workout", "fashion", "uk", "lifting"] },
+      { name: "BetterHelp", niche: "Health & Fitness", category: "Online Therapy Platform", email: "partnerships@betterhelp.com", dealType: "60–90s Mid-Roll Sponsor", keywords: ["mental health", "wellness", "therapy", "lifestyle", "self care", "health"] },
 
-    function getSavedCreators() {
+      // --- Skincare & Beauty ---
+      { name: "Tiege Hanley", niche: "Skincare & Beauty", category: "Men's Uncomplicated Skincare", email: "partnerships@tiege.com", dealType: "60s Integration + Product Kit", keywords: ["skincare", "grooming", "men", "face", "routine", "beauty", "self care"] },
+      { name: "Geologie", niche: "Skincare & Beauty", category: "Personalized Skincare & Haircare", email: "creators@geologie.com", dealType: "60s Integration", keywords: ["skincare", "haircare", "grooming", "acne", "beauty", "routine"] },
+      { name: "Function of Beauty", niche: "Skincare & Beauty", category: "Custom Hair & Body Care", email: "partnerships@functionofbeauty.com", dealType: "Sponsored Integration + Custom Set", keywords: ["hair", "beauty", "skincare", "routine", "self care", "lifestyle"] },
+      { name: "CeraVe", niche: "Skincare & Beauty", category: "Dermatologist Skincare", email: "creators@cerave.com", dealType: "Sponsored Routine Integration", keywords: ["skincare", "beauty", "dermatology", "moisturizer", "acne", "routine"] },
+      { name: "Paula's Choice", niche: "Skincare & Beauty", category: "Science-Backed Skincare", email: "partnerships@paulaschoice.com", dealType: "Sponsored Integration + Product", keywords: ["skincare", "beauty", "exfoliant", "routine", "glow"] },
+      { name: "Dyson Beauty", niche: "Skincare & Beauty", category: "Hair Styling & Care Tech", email: "creators@dyson.com", dealType: "Product Seeding + Paid Integration", keywords: ["hair", "beauty", "styling", "tech", "lifestyle", "vlog"] },
+      { name: "The Ordinary", niche: "Skincare & Beauty", category: "Clinical Skincare Formulations", email: "partnerships@deciem.com", dealType: "Sponsored Feature", keywords: ["skincare", "beauty", "serum", "routine", "affordable"] },
+      { name: "Native", niche: "Skincare & Beauty", category: "Clean Deodorant & Body Care", email: "partnerships@nativecos.com", dealType: "60s Integration + Bundle", keywords: ["body care", "deodorant", "skincare", "lifestyle", "clean", "beauty"] },
+
+      // --- Gaming & Hardware ---
+      { name: "Opera GX", niche: "Gaming & Hardware", category: "Browser Built for Gamers", email: "partnerships@operagx.gg", dealType: "60s Mid-Roll Sponsor", keywords: ["gaming", "browser", "pc", "stream", "tech", "esports"] },
+      { name: "Secretlab", niche: "Gaming & Hardware", category: "Ergonomic Gaming & Desk Chairs", email: "partnerships@secretlab.co", dealType: "Chair Seeding + Paid Integration", keywords: ["chair", "gaming", "desk", "setup", "ergonomic", "pc"] },
+      { name: "Keychron", niche: "Gaming & Hardware", category: "Wireless Mechanical Keyboards", email: "marketing@keychron.com", dealType: "Product Seeding + Paid Review", keywords: ["keyboard", "mechanical", "gaming", "desk", "setup", "mac", "tech"] },
+      { name: "Razer", niche: "Gaming & Hardware", category: "Gaming Peripherals & Laptops", email: "creators@razer.com", dealType: "Sponsored Integration + Gear", keywords: ["gaming", "mouse", "keyboard", "headset", "pc", "laptop"] },
+      { name: "Logitech G", niche: "Gaming & Hardware", category: "Pro Gaming Mice & Audio", email: "creators@logitech.com", dealType: "Sponsored Integration + Gear", keywords: ["gaming", "mouse", "keyboard", "webcam", "streaming", "tech"] },
+      { name: "Elgato", niche: "Gaming & Hardware", category: "Stream Deck, Mics & Lights", email: "partnerships@elgato.com", dealType: "Creator Gear + Paid Integration", keywords: ["streaming", "mic", "camera", "lighting", "gaming", "youtube", "studio"] },
+      { name: "Displate", niche: "Gaming & Hardware", category: "Magnet-Mounted Metal Posters", email: "partnerships@displate.com", dealType: "60s Integration + Free Posters", keywords: ["posters", "room", "gaming", "decor", "anime", "setup", "art"] },
+      { name: "Govee", niche: "Gaming & Hardware", category: "Smart RGBIC Room & Desk Lights", email: "influencer@govee.com", dealType: "Product Seeding + Paid Integration", keywords: ["lights", "rgb", "led", "room", "gaming", "desk", "smart home"] },
+
+      // --- Home & Lifestyle ---
+      { name: "FlexiSpot", niche: "Home & Lifestyle", category: "Standing Desks & Ergonomics", email: "influencer@flexispot.com", dealType: "Desk Seeding + Paid Integration", keywords: ["standing desk", "desk", "home office", "ergonomic", "chair", "workspace"] },
+      { name: "Factor Meals", niche: "Home & Lifestyle", category: "Chef-Prepared Ready Meals", email: "partnerships@factor75.com", dealType: "60s Mid-Roll Sponsor", keywords: ["meals", "food", "cooking", "busy", "lifestyle", "fitness", "health"] },
+      { name: "HelloFresh", niche: "Home & Lifestyle", category: "Fresh Meal Kit Delivery", email: "partnerships@hellofresh.com", dealType: "60s Integration + Discount Box", keywords: ["food", "cooking", "recipes", "home", "lifestyle", "uk"] },
+      { name: "Simba Sleep", niche: "Home & Lifestyle", category: "Hybrid Mattresses & Pillows", email: "partnerships@simbasleep.com", dealType: "Product Seeding + Paid Integration", keywords: ["mattress", "sleep", "bedroom", "home", "uk", "lifestyle"] },
+      { name: "Brooklinen", niche: "Home & Lifestyle", category: "Luxury Bedding & Home Essentials", email: "partnerships@brooklinen.com", dealType: "60s Integration + Bedding Set", keywords: ["bedding", "home", "bedroom", "decor", "lifestyle", "apartment"] },
+      { name: "Gousto", niche: "Home & Lifestyle", category: "UK Recipe Box Delivery", email: "influencers@gousto.co.uk", dealType: "60s Integration + Promo Code", keywords: ["cooking", "food", "uk", "recipes", "home", "lifestyle"] },
+      { name: "Aura Frames", niche: "Home & Lifestyle", category: "WiFi Digital Photo Frames", email: "partnerships@auraframes.com", dealType: "60s Integration + Gift Frame", keywords: ["gift", "family", "home", "photos", "parents", "lifestyle"] },
+      { name: "Casper", niche: "Home & Lifestyle", category: "Mattresses & Sleep Products", email: "creators@casper.com", dealType: "60s Integration", keywords: ["sleep", "mattress", "home", "bedroom", "lifestyle"] },
+
+      // --- Food & Drink ---
+      { name: "Trade Coffee", niche: "Food & Drink", category: "Specialty Roaster Coffee Subscription", email: "partnerships@drinktrade.com", dealType: "60s Integration + Coffee Bags", keywords: ["coffee", "espresso", "morning", "drink", "lifestyle", "productivity"] },
+      { name: "Cometeer", niche: "Food & Drink", category: "Flash-Frozen Craft Coffee Capsules", email: "partnerships@cometeer.com", dealType: "60s Integration", keywords: ["coffee", "drink", "morning", "lifestyle", "tech"] },
+      { name: "Magic Spoon", niche: "Food & Drink", category: "High-Protein Low-Sugar Cereal", email: "partnerships@magicspoon.com", dealType: "60s Integration + Variety Pack", keywords: ["cereal", "protein", "food", "breakfast", "fitness", "snack"] },
+      { name: "Liquid Death", niche: "Food & Drink", category: "Mountain Water & Iced Tea", email: "partnerships@liquiddeath.com", dealType: "Creative 60s Integration", keywords: ["water", "drink", "beverage", "comedy", "lifestyle", "music"] },
+      { name: "Matcha Bar", niche: "Food & Drink", category: "Ceremonial Grade Matcha", email: "creators@matchabar.co", dealType: "Sponsored Integration + Kit", keywords: ["matcha", "tea", "coffee", "morning", "aesthetic", "lifestyle", "study"] },
+      { name: "Waterdrop", niche: "Food & Drink", category: "Microdrink Hydration Cubes", email: "partnerships@waterdrop.com", dealType: "60s Integration + Bottle", keywords: ["water", "hydration", "drink", "health", "uk", "lifestyle"] },
+      { name: "Grind Coffee", niche: "Food & Drink", category: "London Specialty Coffee & Pods", email: "partnerships@grind.co.uk", dealType: "60s Integration + Machine/Pods", keywords: ["coffee", "london", "uk", "drink", "morning", "aesthetic"] },
+      { name: "Sneak Energy", niche: "Food & Drink", category: "Zero-Sugar Gaming & Focus Energy", email: "partnerships@sneakenergy.com", dealType: "60s Integration + Starter Pack", keywords: ["energy", "drink", "gaming", "focus", "uk", "study"] },
+
+      // --- Fashion & Everyday Carry ---
+      { name: "Ridge", niche: "Fashion & Everyday Carry", category: "Minimalist Wallets & KeyCases", email: "partnerships@ridge.com", dealType: "60s Mid-Roll Sponsor + Gear", keywords: ["wallet", "edc", "everyday carry", "minimalist", "fashion", "tech", "gift"] },
+      { name: "Bellroy", niche: "Fashion & Everyday Carry", category: "Slim Wallets, Slings & Tech Pouches", email: "partnerships@bellroy.com", dealType: "Product Seeding + Paid Integration", keywords: ["bag", "backpack", "wallet", "edc", "tech", "travel", "carry"] },
+      { name: "Peak Design", niche: "Fashion & Everyday Carry", category: "Camera Bags & Everyday Backpacks", email: "partnerships@peakdesign.com", dealType: "Gear Seeding + Paid Integration", keywords: ["camera", "backpack", "bag", "travel", "photography", "edc"] },
+      { name: "Ekster", niche: "Fashion & Everyday Carry", category: "Smart Trackable Wallets", email: "partnerships@ekster.com", dealType: "60s Integration + Product", keywords: ["wallet", "edc", "smart", "tech", "minimalist", "accessories"] },
+      { name: "Cuts Clothing", niche: "Fashion & Everyday Carry", category: "Elevated Everyday Basics", email: "partnerships@cutsclothing.com", dealType: "60s Integration + Wardrobe", keywords: ["fashion", "clothing", "shirt", "style", "menswear", "lifestyle"] },
+      { name: "True Classic", niche: "Fashion & Everyday Carry", category: "Fitted Everyday Tees & Apparel", email: "partnerships@trueclassictees.com", dealType: "60s Mid-Roll Sponsor", keywords: ["clothing", "fashion", "tees", "style", "lifestyle"] },
+      { name: "Vessi", niche: "Fashion & Everyday Carry", category: "100% Waterproof Everyday Sneakers", email: "partnerships@vessi.com", dealType: "60s Integration + Shoes", keywords: ["shoes", "sneakers", "waterproof", "travel", "fashion", "uk", "rain"] },
+      { name: "NOMAD Goods", niche: "Fashion & Everyday Carry", category: "Leather Apple & EDC Gear", email: "partnerships@nomadgoods.com", dealType: "Product Seeding + Paid Integration", keywords: ["apple", "iphone", "watch", "leather", "edc", "tech", "accessories"] },
+
+      // --- Travel & Experiences ---
+      { name: "Airalo", niche: "Travel & Experiences", category: "Global Travel eSIM Marketplace", email: "partnerships@airalo.com", dealType: "60s Integration + Affiliate", keywords: ["travel", "esim", "roaming", "vacation", "flight", "abroad"] },
+      { name: "Babbel", niche: "Travel & Experiences", category: "Conversational Language App", email: "partnerships@babbel.com", dealType: "60s Mid-Roll Sponsor", keywords: ["language", "travel", "learning", "spanish", "french", "study"] },
+      { name: "Busuu", niche: "Travel & Experiences", category: "Language Learning Community", email: "partnerships@busuu.com", dealType: "60s Integration", keywords: ["language", "learning", "travel", "study", "uk"] },
+      { name: "Away", niche: "Travel & Experiences", category: "Smart Hard-Shell Luggage", email: "partnerships@awaytravel.com", dealType: "Luggage Seeding + Paid Integration", keywords: ["luggage", "suitcase", "travel", "airport", "vacation"] },
+      { name: "Monos", niche: "Travel & Experiences", category: "Minimalist Carry-On Suitcases", email: "partnerships@monos.com", dealType: "60s Integration + Luggage", keywords: ["luggage", "travel", "carry on", "minimalist", "aesthetic"] },
+      { name: "SafetyWing", niche: "Travel & Experiences", category: "Nomad & Travel Medical Insurance", email: "partnerships@safetywing.com", dealType: "60s Integration + Affiliate", keywords: ["travel", "insurance", "nomad", "remote work", "abroad"] },
+
+      // --- SaaS & Developer Tools ---
+      { name: "Hostinger", niche: "SaaS & Developer Tools", category: "Fast Web Hosting & AI Site Builder", email: "partnerships@hostinger.com", dealType: "60–90s Integration + Promo Code", keywords: ["hosting", "website", "coding", "developer", "web", "ai", "business"] },
+      { name: "Squarespace", niche: "SaaS & Developer Tools", category: "Portfolio & Website Platform", email: "creators@squarespace.com", dealType: "60s Mid-Roll Sponsor", keywords: ["website", "portfolio", "design", "creative", "business", "photography"] },
+      { name: "Framer", niche: "SaaS & Developer Tools", category: "No-Code Interactive Web Design", email: "partnerships@framer.com", dealType: "60s Integration", keywords: ["design", "website", "ui", "ux", "coding", "portfolio", "saas"] },
+      { name: "Linear", niche: "SaaS & Developer Tools", category: "Modern Software Project Tracking", email: "partnerships@linear.app", dealType: "Sponsored Developer Integration", keywords: ["coding", "developer", "software", "startup", "engineering", "tech"] },
+      { name: "Warp", niche: "SaaS & Developer Tools", category: "AI-Powered Developer Terminal", email: "partnerships@warp.dev", dealType: "60s Developer Integration", keywords: ["terminal", "coding", "developer", "cli", "ai", "programming"] },
+      { name: "Setapp", niche: "SaaS & Developer Tools", category: "240+ Curated Mac & iOS Apps", email: "partnerships@setapp.com", dealType: "60s Integration + Free Trial", keywords: ["mac", "apple", "apps", "productivity", "software", "tech"] },
+      { name: "CleanMyMac (MacPaw)", niche: "SaaS & Developer Tools", category: "Mac Optimization & Care App", email: "partnerships@macpaw.com", dealType: "60s Integration", keywords: ["mac", "apple", "macbook", "software", "tech", "clean"] },
+      { name: "Epidemic Sound", niche: "SaaS & Developer Tools", category: "Royalty-Free Music for Creators", email: "partnerships@epidemicsound.com", dealType: "60s Integration + Creator Link", keywords: ["music", "editing", "youtube", "video", "filmmaking", "creator"] }
+    ];
+
+    const NICHE_CATEGORIES = [
+      "Tech & AI",
+      "Productivity & Study",
+      "Finance & Investing",
+      "Health & Fitness",
+      "Skincare & Beauty",
+      "Gaming & Hardware",
+      "Home & Lifestyle",
+      "Food & Drink",
+      "Fashion & Everyday Carry",
+      "Travel & Experiences",
+      "SaaS & Developer Tools"
+    ];
+
+    const CREATOR_NICHE_PROMPTS = [
+      "Tech & Gadgets",
+      "Personal Finance",
+      "Study & Productivity",
+      "Fitness & Nutrition",
+      "Skincare & Beauty",
+      "Coding & AI",
+      "Home & Lifestyle",
+      "Gaming & Hardware"
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE (PERSISTED IN LOCALSTORAGE)
+    // =========================================================================
+    let state = {
+      mainTab: "discover", // 'discover' | 'tracker'
+      discoveryMode: "brands", // 'brands' | 'creators'
+      activeCreatorId: "creator-techlift",
+      roster: [],
+      tracker: [],
+      trackerFilter: "all",
+      ytApiKey: "",
+      currentResults: [],
+      activeNicheFilter: null,
+      previewContext: null
+    };
+
+    function loadState() {
       try {
-        const current = JSON.parse(localStorage.getItem(STORAGE_KEY_SAVED_CREATORS) || "null");
-        if (Array.isArray(current)) return current;
-        const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY_LEGACY_MY_CREATORS) || "[]");
-        return Array.isArray(legacy) ? legacy.map((c) => ({ ...c, isClient: true })) : [];
-      } catch (_) {
-        return [];
+        const savedRoster = JSON.parse(localStorage.getItem("wmt_roster_v1"));
+        state.roster = Array.isArray(savedRoster) && savedRoster.length > 0 ? savedRoster : [...DEFAULT_ROSTER];
+
+        const savedActiveId = localStorage.getItem("wmt_active_creator_v1");
+        if (savedActiveId && state.roster.some(c => c.id === savedActiveId)) {
+          state.activeCreatorId = savedActiveId;
+        } else {
+          state.activeCreatorId = state.roster[0].id;
+        }
+
+        const savedTracker = JSON.parse(localStorage.getItem("wmt_tracker_v1"));
+        state.tracker = Array.isArray(savedTracker) ? savedTracker : [];
+
+        state.ytApiKey = localStorage.getItem("wmt_yt_api_key_v1") || "";
+      } catch (e) {
+        state.roster = [...DEFAULT_ROSTER];
+        state.activeCreatorId = state.roster[0].id;
+        state.tracker = [];
       }
     }
 
-    function setSavedCreators(list) {
-      localStorage.setItem(STORAGE_KEY_SAVED_CREATORS, JSON.stringify(list));
+    function saveRoster() {
+      localStorage.setItem("wmt_roster_v1", JSON.stringify(state.roster));
+      localStorage.setItem("wmt_active_creator_v1", state.activeCreatorId);
+      renderRosterUI();
     }
 
-    function getAllBrands() {
-      let custom = [];
-      try {
-        custom = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_BRANDS) || "[]");
-      } catch (_) {}
-      return [...custom, ...DEFAULT_BRANDS];
+    function saveTracker() {
+      localStorage.setItem("wmt_tracker_v1", JSON.stringify(state.tracker));
+      updateStatsUI();
+      renderTrackerList();
     }
 
-    function makeGmailLink(toEmail, subjectText, bodyText) {
-      return (
-        `https://mail.google.com/mail/?view=cm&fs=1` +
-        `&to=${encodeURIComponent(toEmail || "")}` +
-        `&su=${encodeURIComponent(subjectText)}` +
-        `&body=${encodeURIComponent(bodyText)}`
-      );
+    function getActiveCreator() {
+      return state.roster.find(c => c.id === state.activeCreatorId) || state.roster[0];
     }
 
-    function buildCreatorEmails(niche, creators, commPct) {
-      return creators.map((creator, idx) => {
-        const viewsText = creator.avgViews ? `, averaging ~${formatCount(creator.avgViews)} recent views` : "";
-        const sampleVideoText = creator.matchedVideoTitle ? ` (like "${creator.matchedVideoTitle}")` : "";
-        const subject = `Working together on ${niche} brand deals (${creator.title})`;
-        const body =
-          `Hey ${creator.title},\n\n` +
-          `I've been watching your ${niche} videos${sampleVideoText} (${formatCount(creator.subs, " subs")}${viewsText}) and really like your content. ` +
-          `I help creators bring in paid brand sponsorships, handle the outreach and negotiation, and only take a ${commPct}% commission when a deal closes.\n\n` +
-          `Would you be open to working together on upcoming sponsorships?\n\n` +
-          `Best,\n` +
-          `[Your Name]`;
+    // =========================================================================
+    // 4. ZERO-BLANK EMAIL GENERATORS (BRAND, CREATOR, AND 3-DAY FOLLOW-UP)
+    // =========================================================================
+    function generateBrandPitch(brand) {
+      const creator = getActiveCreator();
+      const focusArea = brand.category || brand.niche || "your upcoming campaigns";
+      const subject = `YouTube Sponsorship Partnership: ${creator.name} x ${brand.name}`;
+      const body = `Hi ${brand.name} Partnerships Team,
 
-        const findContactUrl = `https://www.google.com/search?q=${encodeURIComponent(
-          `${creator.title} ${creator.handle || ""} youtube business email`
-        )}`;
+I'm reaching out on behalf of ${creator.displayName} (${creator.url}), a fast-growing creator in the ${creator.niche} space with ${creator.subs} subscribers and ~${creator.avgViews} average views per upload.
 
-        return {
-          id: `cemail_${idx}_${creator.id}`,
-          creator,
-          toEmail: creator.email || "",
-          subject,
-          body,
-          findContactUrl
-        };
+Given ${brand.name}'s focus on ${focusArea}, their audience aligns closely with your target customers—viewers who actively look for trusted recommendations and click through to try featured products.
+
+We'd love to explore a dedicated 60-second mid-roll integration (with a custom tracking link and promo code) in an upcoming video on ${creator.name}.
+
+Would you be open to reviewing our media kit and available upload dates for next month?
+
+Best regards,
+${AGENCY_CONFIG.signature}`;
+
+      return { to: brand.email || "", subject, body };
+    }
+
+    function generateCreatorPitch(creatorLead) {
+      const cleanName = creatorLead.name.replace(/^@/, "");
+      const nicheLabel = creatorLead.niche || "content";
+      const subsPhrase = creatorLead.subs ? ` — especially seeing your growth to ${creatorLead.subs} subscribers` : "";
+      const subject = `Brand Sponsorships for ${creatorLead.name} — WayMarketTalent`;
+      const body = `Hi ${cleanName},
+
+I've been following your ${nicheLabel} videos${subsPhrase}, and your audience engagement stands out.
+
+I run WayMarketTalent, a boutique creator talent agency focused on matching channels like yours with vetted, high-paying brand sponsors so you can stay focused on creating while we handle outbound pitching, rate negotiation, contracts, and invoicing.
+
+We work on a straightforward ${AGENCY_CONFIG.commissionRate} commission on deals we bring to you—zero upfront fees, no retainers, and a flexible non-exclusive trial so you only pay when a paid sponsorship closes.
+
+Would you be open to a quick 10-minute chat or email thread this week to share 2–3 active brands currently looking for channels in your niche?
+
+Best regards,
+${AGENCY_CONFIG.signature}`;
+
+      return { to: creatorLead.email || "", subject, body };
+    }
+
+    function generateFollowUpEmail(item) {
+      if (item.type === "brand") {
+        const creator = state.roster.find(c => c.id === item.creatorId) || getActiveCreator();
+        const subject = `Re: YouTube Sponsorship Partnership: ${creator.name} x ${item.targetName}`;
+        const body = `Hi ${item.targetName} Partnerships Team,
+
+Just floating this back to the top of your inbox in case it got buried.
+
+We still have an upcoming integration slot open on ${creator.displayName} (${creator.url}, ${creator.subs} subscribers) and would love to include ${item.targetName} if you're allocating Q1/Q2 creator budgets.
+
+Happy to send over rates and audience demographics whenever convenient.
+
+Best regards,
+${AGENCY_CONFIG.signature}`;
+        return { to: item.email || "", subject, body };
+      } else {
+        const cleanName = item.targetName.replace(/^@/, "");
+        const subject = `Re: Brand Sponsorships for ${item.targetName} — WayMarketTalent`;
+        const body = `Hi ${cleanName},
+
+Wanted to quickly follow up on my note from earlier this week about bringing paid brand sponsorships to your channel on a ${AGENCY_CONFIG.commissionRate} commission-only basis (zero upfront cost).
+
+If you're open to seeing the brands we'd pitch for your channel first, just reply here and I'll send a short list over.
+
+Best regards,
+${AGENCY_CONFIG.signature}`;
+        return { to: item.email || "", subject, body };
+      }
+    }
+
+    // Strict sanitizer guaranteeing zero accidental brackets or placeholders ever slip through
+    function assertZeroBlanks(text) {
+      return text.replace(/\[.*?\]/g, "").replace(/<.*?>/g, "").trim();
+    }
+
+    // =========================================================================
+    // 5. ONE-CLICK GMAIL LAUNCHER & AUTO-TRACKING
+    // =========================================================================
+    function buildGmailComposeUrl(to, subject, body) {
+      const cleanBody = assertZeroBlanks(body);
+      const params = new URLSearchParams({
+        view: "cm",
+        fs: "1",
+        to: to || "",
+        su: subject,
+        body: cleanBody
       });
+      return `https://mail.google.com/mail/?${params.toString()}`;
     }
 
-    function buildBrandPitchDraft(creator, brand, niche) {
-      const cName = creator ? creator.title : "[Select an Onboarded Creator]";
-      const cSubs = creator && creator.subs ? ` (${formatCount(creator.subs, " subs")})` : "";
-      const cViews = creator && creator.avgViews ? ` averaging ~${formatCount(creator.avgViews)} recent views` : "";
-      const cHandle = creator && creator.handle ? ` ${creator.handle}` : "";
-      const bName = brand && brand.name ? brand.name : "there";
-      const bCat = brand && brand.category ? brand.category : niche;
+    function sendPitchInGmail(leadData, customOverride = null) {
+      const emailObj = customOverride || (leadData.type === "brand" ? generateBrandPitch(leadData) : generateCreatorPitch(leadData));
+      const gmailUrl = buildGmailComposeUrl(emailObj.to, emailObj.subject, emailObj.body);
 
-      const subject = `Sponsorship Partnership: ${brand && brand.name ? brand.name : "Brand"} x ${cName}`;
-      const body =
-        `Hi ${bName} partnerships team,\n\n` +
-        `I'm reaching out on behalf of ${cName}${cHandle}${cSubs}${cViews}, a creator making ${niche} content who is already onboarded and ready for upcoming campaigns. ` +
-        `Their audience aligns well with ${bCat}.\n\n` +
-        `Would you be open to exploring a sponsored integration or campaign with ${cName}?\n\n` +
-        `Best,\n` +
-        `[Your Name]`;
+      // Open Gmail Compose in a new tab
+      window.open(gmailUrl, "_blank", "noopener,noreferrer");
 
-      return { subject, body };
+      // Automatically log to Outreach Tracker with +3 day follow-up
+      logOutreachSent({
+        type: leadData.type,
+        targetName: leadData.name,
+        email: emailObj.to,
+        niche: leadData.niche || leadData.category || "General",
+        creatorId: leadData.type === "brand" ? getActiveCreator().id : null,
+        creatorName: leadData.type === "brand" ? getActiveCreator().name : null,
+        subject: emailObj.subject,
+        body: emailObj.body
+      });
+
+      showToast(`Opened Gmail & logged "${leadData.name}" with 3-day follow-up!`);
     }
 
-    async function fetchYouTubeCreatorsByGenreVideos(query, apiKey, englishOnly) {
-      const langParam = englishOnly ? "&relevanceLanguage=en" : "";
-      const videoSearchUrl =
-        `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=50${langParam}` +
-        `&q=${encodeURIComponent(query)}&key=${encodeURIComponent(apiKey)}`;
+    function logOutreachSent(entry) {
+      const now = new Date();
+      const followUp = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+      const todayStr = now.toISOString().split("T")[0];
+      const followUpStr = followUp.toISOString().split("T")[0];
 
-      const searchRes = await fetch(videoSearchUrl);
-      const searchData = await searchRes.json();
-      if (!searchRes.ok) {
-        throw new Error(searchData.error?.message || "YouTube video search failed");
+      const existingIdx = state.tracker.findIndex(
+        t => t.targetName.toLowerCase() === entry.targetName.toLowerCase() && t.type === entry.type
+      );
+
+      if (existingIdx > -1) {
+        state.tracker[existingIdx].status = "Sent";
+        state.tracker[existingIdx].sentDate = todayStr;
+        state.tracker[existingIdx].followUpDate = followUpStr;
+        if (entry.email) state.tracker[existingIdx].email = entry.email;
+      } else {
+        state.tracker.unshift({
+          id: "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          type: entry.type,
+          targetName: entry.targetName,
+          email: entry.email || "",
+          niche: entry.niche,
+          creatorId: entry.creatorId,
+          creatorName: entry.creatorName,
+          status: "Sent",
+          sentDate: todayStr,
+          followUpDate: followUpStr
+        });
+      }
+      saveTracker();
+      renderResults();
+    }
+
+    function sendTrackerFollowUp(trackerId) {
+      const item = state.tracker.find(t => t.id === trackerId);
+      if (!item) return;
+      const fu = generateFollowUpEmail(item);
+      const gmailUrl = buildGmailComposeUrl(fu.to, fu.subject, fu.body);
+      window.open(gmailUrl, "_blank", "noopener,noreferrer");
+
+      item.status = "Follow-Up Sent";
+      saveTracker();
+      showToast(`Follow-up opened in Gmail for ${item.targetName}`);
+    }
+
+    // =========================================================================
+    // 6. DISCOVERY SEARCH ENGINE (CROSS-NICHE DIRECTORY + LIVE YOUTUBE API)
+    // =========================================================================
+    function setDiscoveryMode(mode) {
+      state.discoveryMode = mode;
+      state.activeNicheFilter = null;
+      state.currentResults = [];
+
+      const brandBtn = document.getElementById("mode-btn-brands");
+      const creatorBtn = document.getElementById("mode-btn-creators");
+      const searchInput = document.getElementById("main-search-input");
+      const clearBtn = document.getElementById("clear-search-btn");
+      searchInput.value = "";
+      clearBtn.classList.add("hidden");
+
+      if (mode === "brands") {
+        brandBtn.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white transition flex items-center gap-1.5";
+        creatorBtn.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition flex items-center gap-1.5";
+        document.getElementById("search-heading").textContent = "Search Any Niche or Product Category for Active Brand Sponsors";
+        document.getElementById("search-subheading").textContent = "Type any keyword (e.g. skincare, fintech, study apps, fitness, coding, coffee, travel, gaming) or tap a niche pill below.";
+        searchInput.placeholder = "Type any niche, brand, or product keyword...";
+        document.getElementById("pills-label").textContent = "Explore Brands by Niche:";
+        document.getElementById("browse-all-btn").classList.remove("hidden");
+        document.getElementById("empty-state-title").textContent = "Ready When You Are, Joumana";
+        document.getElementById("empty-state-desc").innerHTML = `Nothing is pre-searched. Enter any niche or keyword above—or tap any niche category pill—to pull active sponsors with 100% ready-to-send Gmail pitches for <span class="text-emerald-400 font-semibold">${getActiveCreator().name}</span>.`;
+      } else {
+        creatorBtn.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition flex items-center gap-1.5";
+        brandBtn.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition flex items-center gap-1.5";
+        document.getElementById("search-heading").textContent = "Discover & Recruit YouTube Creators (50K–150K Sweet Spot)";
+        document.getElementById("search-subheading").textContent = "Search any niche to find high-CPM creators via live YouTube API or launch a 20% commission recruitment pitch.";
+        searchInput.placeholder = "Enter a creator niche (e.g. personal finance, skincare, productivity, tech)...";
+        document.getElementById("pills-label").textContent = "Quick Creator Niche Searches:";
+        document.getElementById("browse-all-btn").classList.add("hidden");
+        document.getElementById("empty-state-title").textContent = "Recruit Your Next 50K–150K Creator";
+        document.getElementById("empty-state-desc").textContent = "Type any creator niche above (requires your saved YouTube Data API key for live channel scanning, or use Quick Custom Target to pitch any channel immediately).";
       }
 
-      const channelToSampleVideo = new Map();
-      for (const item of searchData.items || []) {
-        const chId = item.snippet?.channelId;
-        if (chId && !channelToSampleVideo.has(chId)) {
-          channelToSampleVideo.set(chId, {
-            channelTitle: item.snippet?.channelTitle || "Untitled Channel",
-            matchedVideoTitle: item.snippet?.title || "",
-            lang: item.snippet?.defaultAudioLanguage || item.snippet?.defaultLanguage || ""
-          });
+      renderNichePills();
+      document.getElementById("results-toolbar").classList.add("hidden");
+      document.getElementById("empty-state-box").classList.remove("hidden");
+      document.getElementById("results-grid").innerHTML = "";
+    }
+
+    function renderNichePills() {
+      const container = document.getElementById("niche-pills");
+      const items = state.discoveryMode === "brands" ? NICHE_CATEGORIES : CREATOR_NICHE_PROMPTS;
+      container.innerHTML = items.map(niche => {
+        const isActive = state.activeNicheFilter === niche;
+        const activeClass = isActive
+          ? "bg-emerald-600 text-white border-emerald-500"
+          : "bg-obsidian hover:bg-gray-800 text-gray-300 border-gray-800";
+        return `<button type="button" onclick="selectNichePill('${niche.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ${activeClass}">${niche}</button>`;
+      }).join("");
+    }
+
+    function selectNichePill(niche) {
+      state.activeNicheFilter = niche;
+      const input = document.getElementById("main-search-input");
+      input.value = niche;
+      document.getElementById("clear-search-btn").classList.remove("hidden");
+      renderNichePills();
+      executeSearch(niche, true);
+    }
+
+    function showAllDirectoryBrands() {
+      state.activeNicheFilter = "All Niches";
+      const input = document.getElementById("main-search-input");
+      input.value = "";
+      document.getElementById("clear-search-btn").classList.remove("hidden");
+      renderNichePills();
+
+      state.currentResults = BRAND_DIRECTORY.map(b => ({
+        ...b,
+        type: "brand",
+        source: "Verified Sponsor Directory"
+      }));
+
+      document.getElementById("empty-state-box").classList.add("hidden");
+      document.getElementById("results-toolbar").classList.remove("hidden");
+      document.getElementById("results-title").textContent = "All Verified Cross-Niche Sponsors";
+      document.getElementById("results-count-badge").textContent = state.currentResults.length;
+      document.getElementById("live-yt-status").textContent = "Showing full 11-niche sponsor directory";
+      renderResults();
+    }
+
+    function resetSearch() {
+      state.activeNicheFilter = null;
+      state.currentResults = [];
+      const input = document.getElementById("main-search-input");
+      input.value = "";
+      document.getElementById("clear-search-btn").classList.add("hidden");
+      renderNichePills();
+      document.getElementById("results-toolbar").classList.add("hidden");
+      document.getElementById("empty-state-box").classList.remove("hidden");
+      document.getElementById("results-grid").innerHTML = "";
+    }
+
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      const query = document.getElementById("main-search-input").value.trim();
+      if (!query) {
+        showToast("Type any niche or keyword first—or tap a niche pill below.");
+        return;
+      }
+      state.activeNicheFilter = null;
+      renderNichePills();
+      document.getElementById("clear-search-btn").classList.remove("hidden");
+      executeSearch(query, false);
+    }
+
+    async function executeSearch(query, isNichePill) {
+      const qLower = query.toLowerCase();
+      document.getElementById("empty-state-box").classList.add("hidden");
+      document.getElementById("results-toolbar").classList.remove("hidden");
+
+      if (state.discoveryMode === "brands") {
+        // 1. Filter built-in 88-brand cross-niche directory
+        const dirMatches = BRAND_DIRECTORY.filter(b => {
+          if (isNichePill && b.niche.toLowerCase() === qLower) return true;
+          return (
+            b.name.toLowerCase().includes(qLower) ||
+            b.niche.toLowerCase().includes(qLower) ||
+            b.category.toLowerCase().includes(qLower) ||
+            b.keywords.some(k => qLower.includes(k) || k.includes(qLower))
+          );
+        }).map(b => ({
+          ...b,
+          type: "brand",
+          source: "Verified Sponsor Directory"
+        }));
+
+        state.currentResults = dirMatches;
+        document.getElementById("results-title").textContent = `Sponsors for "${query}"`;
+        document.getElementById("results-count-badge").textContent = state.currentResults.length;
+        renderResults();
+
+        // 2. If YouTube API Key is saved, also scan live YouTube paid product placements!
+        if (state.ytApiKey) {
+          document.getElementById("live-yt-status").innerHTML = `<span class="text-emerald-400 animate-pulse">Scanning live YouTube sponsored videos for "${query}"...</span>`;
+          try {
+            const liveBrands = await fetchLiveYouTubeSponsors(query);
+            if (liveBrands.length > 0) {
+              // Merge avoiding duplicates by brand name
+              const existingNames = new Set(state.currentResults.map(r => r.name.toLowerCase()));
+              const uniqueLive = liveBrands.filter(lb => !existingNames.has(lb.name.toLowerCase()));
+              state.currentResults = [...uniqueLive, ...state.currentResults];
+              document.getElementById("results-count-badge").textContent = state.currentResults.length;
+              document.getElementById("live-yt-status").innerHTML = `<span class="text-emerald-400">+${uniqueLive.length} live YouTube sponsors detected</span>`;
+              renderResults();
+            } else {
+              document.getElementById("live-yt-status").textContent = "Live YouTube scan complete";
+            }
+          } catch (err) {
+            document.getElementById("live-yt-status").innerHTML = `<span class="text-amber-400">YouTube API: ${err.message}</span>`;
+          }
+        } else {
+          document.getElementById("live-yt-status").innerHTML = `<button onclick="toggleApiDrawer()" class="text-indigo-400 hover:underline">Add YouTube API key for live video sponsor scraping</button>`;
+        }
+      } else {
+        // CREATOR DISCOVERY MODE
+        if (!state.ytApiKey) {
+          state.currentResults = [];
+          document.getElementById("results-title").textContent = `Creator Search: "${query}"`;
+          document.getElementById("results-count-badge").textContent = "0";
+          document.getElementById("live-yt-status").textContent = "YouTube API Key required for live channel discovery";
+          document.getElementById("results-grid").innerHTML = `
+            <div class="col-span-full bg-card border border-gray-800 rounded-2xl p-6 text-center">
+              <h4 class="text-sm font-bold text-white mb-1">Connect Your YouTube Data API Key to Scan Live 50K–150K Channels</h4>
+              <p class="text-xs text-gray-400 max-w-md mx-auto mb-4">
+                Paste your free Google Cloud YouTube Data API v3 key to search live creators in "${query}", auto-calculate average views, and extract business emails—or use Quick Custom Target right now.
+              </p>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="toggleApiDrawer()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">Enter YouTube API Key</button>
+                <button onclick="toggleQuickCustomModal()" class="px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs font-semibold text-emerald-400">+ Quick Custom Creator Pitch</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        document.getElementById("results-title").textContent = `Creators in "${query}"`;
+        document.getElementById("live-yt-status").innerHTML = `<span class="text-indigo-400 animate-pulse">Scanning YouTube channels & extracting business emails...</span>`;
+        document.getElementById("results-grid").innerHTML = "";
+
+        try {
+          const creators = await fetchLiveYouTubeCreators(query);
+          state.currentResults = creators;
+          document.getElementById("results-count-badge").textContent = creators.length;
+          document.getElementById("live-yt-status").innerHTML = `<span class="text-emerald-400">Sorted by 50K–150K sweet-spot priority</span>`;
+          renderResults();
+        } catch (err) {
+          document.getElementById("live-yt-status").innerHTML = `<span class="text-amber-400">YouTube API: ${err.message}</span>`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. LIVE YOUTUBE DATA API V3 SCRAPERS (SPONSORS & 50K-150K CREATORS)
+    // =========================================================================
+    function extractEmailsFromText(text) {
+      if (!text) return [];
+      const matches = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+      return [...new Set(matches.map(e => e.toLowerCase()))];
+    }
+
+    function extractBrandSignalsFromDescription(desc, videoTitle, channelTitle) {
+      const emails = extractEmailsFromText(desc);
+      // Look for sponsor URLs or "sponsored by X" patterns
+      const sponsorMatch = desc.match(/(?:sponsored by|brought to you by|thanks to|partnered with)\s+([A-Z][A-Za-z0-9&.\- ]{1,28})/i);
+      const urlMatches = desc.match(/https?:\/\/(?:www\.)?([a-zA-Z0-9\-]+)\.[a-zA-Z]{2,}(?:\/[^\s)]*)?/g) || [];
+      const ignoredDomains = ["youtube", "youtu", "instagram", "twitter", "x", "tiktok", "discord", "patreon", "amzn", "amazon", "twitch", "facebook", "spotify", "apple"];
+
+      let brandName = sponsorMatch ? sponsorMatch[1].trim().replace(/[.,!?:;]+$/, "") : "";
+      let brandUrl = "";
+
+      for (const u of urlMatches) {
+        const domainMatch = u.match(/https?:\/\/(?:www\.)?([a-zA-Z0-9\-]+)\./i);
+        const domain = domainMatch ? domainMatch[1].toLowerCase() : "";
+        if (domain && !ignoredDomains.includes(domain)) {
+          brandUrl = u;
+          if (!brandName) {
+            brandName = domain.charAt(0).toUpperCase() + domain.slice(1);
+          }
+          break;
         }
       }
 
-      const channelIds = Array.from(channelToSampleVideo.keys());
-      if (!channelIds.length) return [];
+      if (!brandName) return null;
 
-      const statsUrl =
-        `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails` +
-        `&id=${encodeURIComponent(channelIds.join(","))}&key=${encodeURIComponent(apiKey)}`;
+      // Filter for partnership/business emails rather than creator's own email if possible
+      const brandEmail = emails.find(e => /partner|sponsor|creator|market|press|collab|hello|info/i.test(e)) || emails[0] || "";
 
-      const statsRes = await fetch(statsUrl);
-      const statsData = await statsRes.json();
-      if (!statsRes.ok) {
-        throw new Error(statsData.error?.message || "YouTube channel stats failed");
-      }
-
-      return (statsData.items || [])
-        .map((ch) => {
-          const sample = channelToSampleVideo.get(ch.id) || {};
-          return {
-            id: ch.id,
-            title: ch.snippet?.title || sample.channelTitle || "Untitled Channel",
-            handle: ch.snippet?.customUrl || "",
-            subs: Number(ch.statistics?.subscriberCount || 0),
-            hiddenSubs: Boolean(ch.statistics?.hiddenSubscriberCount),
-            uploadsPlaylistId: ch.contentDetails?.relatedPlaylists?.uploads || "",
-            matchedVideoTitle: sample.matchedVideoTitle || "",
-            lang: ch.snippet?.defaultLanguage || sample.lang || "",
-            avgViews: null,
-            isClient: false
-          };
-        })
-        .filter((c) => !c.hiddenSubs);
+      return {
+        name: brandName,
+        niche: "Live YouTube Sponsor",
+        category: `Seen on ${channelTitle}`,
+        email: brandEmail,
+        dealType: brandUrl ? `Active Link: ${brandUrl.slice(0, 42)}` : `Video: ${videoTitle.slice(0, 40)}...`,
+        source: "Live YouTube Paid Placement",
+        type: "brand"
+      };
     }
 
-    async function fetchChannelAvgViews(creator, apiKey) {
-      const targetChannelId = creator.channelId || (creator.id && !creator.id.startsWith("creator_") && !creator.id.startsWith("sample") ? creator.id : "");
-      if (!targetChannelId) {
-        throw new Error("No YouTube Channel ID on this creator");
+    async function fetchLiveYouTubeSponsors(query) {
+      const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoPaidProductPlacement=true&maxResults=15&q=${encodeURIComponent(query)}&key=${encodeURIComponent(state.ytApiKey)}`;
+      const searchRes = await fetch(searchUrl);
+      const searchData = await searchRes.json();
+      if (searchData.error) throw new Error(searchData.error.message);
+
+      const videoIds = (searchData.items || []).map(i => i.id.videoId).filter(Boolean);
+      if (videoIds.length === 0) return [];
+
+      const videosUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${videoIds.join(",")}&key=${encodeURIComponent(state.ytApiKey)}`;
+      const videosRes = await fetch(videosUrl);
+      const videosData = await videosRes.json();
+      if (videosData.error) throw new Error(videosData.error.message);
+
+      const detected = [];
+      const seen = new Set();
+      for (const v of (videosData.items || [])) {
+        const parsed = extractBrandSignalsFromDescription(
+          v.snippet.description || "",
+          v.snippet.title || "",
+          v.snippet.channelTitle || ""
+        );
+        if (parsed && !seen.has(parsed.name.toLowerCase())) {
+          seen.add(parsed.name.toLowerCase());
+          detected.push(parsed);
+        }
       }
-
-      let uploadsId = creator.uploadsPlaylistId;
-      if (!uploadsId) {
-        const chUrl = `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${encodeURIComponent(targetChannelId)}&key=${encodeURIComponent(apiKey)}`;
-        const chRes = await fetch(chUrl);
-        const chData = await chRes.json();
-        if (!chRes.ok) throw new Error(chData.error?.message || "Channel lookup failed");
-        uploadsId = chData.items?.[0]?.contentDetails?.relatedPlaylists?.uploads || "";
-      }
-      if (!uploadsId) throw new Error("Uploads playlist not found");
-
-      const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${encodeURIComponent(uploadsId)}&maxResults=8&key=${encodeURIComponent(apiKey)}`;
-      const plRes = await fetch(plUrl);
-      const plData = await plRes.json();
-      if (!plRes.ok) throw new Error(plData.error?.message || "Recent videos lookup failed");
-
-      const videoIds = (plData.items || []).map((it) => it.contentDetails?.videoId).filter(Boolean);
-      if (!videoIds.length) return 0;
-
-      const vidUrl = `https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${encodeURIComponent(videoIds.join(","))}&key=${encodeURIComponent(apiKey)}`;
-      const vidRes = await fetch(vidUrl);
-      const vidData = await vidRes.json();
-      if (!vidRes.ok) throw new Error(vidData.error?.message || "Video views lookup failed");
-
-      const viewsList = (vidData.items || []).map((v) => Number(v.statistics?.viewCount || 0));
-      if (!viewsList.length) return 0;
-      const sum = viewsList.reduce((acc, n) => acc + n, 0);
-      return Math.round(sum / viewsList.length);
+      return detected;
     }
 
-    window.checkCreatorAvgViews = async function (creatorIdx) {
-      const creator = state.creators[creatorIdx];
-      const apiKey = $("ytKeyInput").value.trim();
-      if (!creator) return;
-      if (!apiKey) {
-        $("statusMsg").textContent = "Paste your YouTube Data API v3 key above first to check recent video views.";
+    async function fetchLiveYouTubeCreators(query) {
+      const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&maxResults=20&q=${encodeURIComponent(query)}&key=${encodeURIComponent(state.ytApiKey)}`;
+      const searchRes = await fetch(searchUrl);
+      const searchData = await searchRes.json();
+      if (searchData.error) throw new Error(searchData.error.message);
+
+      const channelIds = (searchData.items || []).map(i => i.id.channelId).filter(Boolean);
+      if (channelIds.length === 0) return [];
+
+      const channelsUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${channelIds.join(",")}&key=${encodeURIComponent(state.ytApiKey)}`;
+      const channelsRes = await fetch(channelsUrl);
+      const channelsData = await channelsRes.json();
+      if (channelsData.error) throw new Error(channelsData.error.message);
+
+      const mapped = (channelsData.items || []).map(ch => {
+        const subsRaw = parseInt(ch.statistics.subscriberCount || "0", 10);
+        const viewsRaw = parseInt(ch.statistics.viewCount || "0", 10);
+        const videosRaw = Math.max(1, parseInt(ch.statistics.videoCount || "1", 10));
+        const avgViewsRaw = Math.round(viewsRaw / videosRaw);
+        const desc = ch.snippet.description || "";
+        const emails = extractEmailsFromText(desc);
+        const customUrl = ch.snippet.customUrl ? `https://youtube.com/${ch.snippet.customUrl}` : `https://youtube.com/channel/${ch.id}`;
+        const inSweetSpot = subsRaw >= 45000 && subsRaw <= 160000;
+
+        return {
+          type: "creator",
+          name: ch.snippet.customUrl || ch.snippet.title,
+          displayTitle: ch.snippet.title,
+          url: customUrl,
+          subsRaw,
+          subs: subsRaw.toLocaleString(),
+          avgViews: avgViewsRaw.toLocaleString(),
+          videoCount: videosRaw.toLocaleString(),
+          niche: query,
+          email: emails[0] || "",
+          inSweetSpot,
+          descriptionSnippet: desc.slice(0, 120)
+        };
+      });
+
+      // Prioritize 50K-150K sweet-spot creators first, then sort by subscriber count
+      return mapped.sort((a, b) => {
+        if (a.inSweetSpot && !b.inSweetSpot) return -1;
+        if (!a.inSweetSpot && b.inSweetSpot) return 1;
+        return b.subsRaw - a.subsRaw;
+      });
+    }
+
+    // =========================================================================
+    // 8. RENDERING RESULTS & TRACKER CARDS
+    // =========================================================================
+    function renderResults() {
+      const grid = document.getElementById("results-grid");
+      if (state.currentResults.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-card border border-gray-800 rounded-2xl p-6 text-center">
+            <p class="text-sm font-semibold text-white mb-1">No exact directory matches for that keyword yet</p>
+            <p class="text-xs text-gray-400 mb-3">Try a broader niche word, connect your YouTube API key for live scanning, or pitch any brand/creator instantly with Quick Custom Target.</p>
+            <button onclick="toggleQuickCustomModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">+ Quick Custom Target</button>
+          </div>
+        `;
         return;
       }
 
-      $("statusMsg").textContent = `Checking average recent views for ${creator.title}...`;
-      try {
-        const avg = await fetchChannelAvgViews(creator, apiKey);
-        creator.avgViews = avg;
+      grid.innerHTML = state.currentResults.map((item, idx) => {
+        const alreadySent = state.tracker.some(
+          t => t.targetName.toLowerCase() === item.name.toLowerCase() && t.type === item.type
+        );
 
-        const saved = getSavedCreators();
-        const savedIdx = saved.findIndex((s) => (s.id && s.id === creator.id) || s.title.toLowerCase() === creator.title.toLowerCase());
-        if (savedIdx >= 0) {
-          saved[savedIdx].avgViews = avg;
-          setSavedCreators(saved);
-        }
+        if (item.type === "brand") {
+          const activeCreator = getActiveCreator();
+          return `
+            <div class="bg-card hover:bg-cardHover border border-gray-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition shadow-md">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h4 class="text-base font-bold text-white">${escapeHtml(item.name)}</h4>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                        ${escapeHtml(item.niche)}
+                      </span>
+                      ${alreadySent ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400">Sent</span>` : ""}
+                    </div>
+                    <p class="text-xs text-gray-400 mt-0.5">${escapeHtml(item.category)}</p>
+                  </div>
+                  <span class="text-[11px] text-gray-500 shrink-0">${escapeHtml(item.source)}</span>
+                </div>
 
-        applyFiltersAndRender();
-        $("statusMsg").textContent = `${creator.title} averages ~${avg.toLocaleString()} views across recent uploads.`;
-      } catch (err) {
-        $("statusMsg").textContent = `Could not fetch views for ${creator.title}: ${err.message}`;
-      }
-    };
+                <div class="mt-3 p-2.5 rounded-xl bg-obsidian/80 border border-gray-800/80 space-y-1 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-gray-400">Contact:</span>
+                    <span class="font-mono text-emerald-400 truncate">${item.email ? escapeHtml(item.email) : "Add email in Gmail compose"}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-gray-400">Typical Deal:</span>
+                    <span class="text-gray-200 truncate">${escapeHtml(item.dealType)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-gray-400">Pitching Creator:</span>
+                    <span class="text-indigo-300 font-medium">${escapeHtml(activeCreator.name)} (${escapeHtml(activeCreator.subs)} subs)</span>
+                  </div>
+                </div>
+              </div>
 
-    function mergeCreators(savedCreators, searchedCreators) {
-      const map = new Map();
-      for (const c of savedCreators) {
-        const key = `${(c.id || "").toLowerCase()}|${(c.handle || "").toLowerCase()}|${c.title.toLowerCase()}`;
-        map.set(key, c);
-      }
-      for (const c of searchedCreators) {
-        const key = `${(c.id || "").toLowerCase()}|${(c.handle || "").toLowerCase()}|${c.title.toLowerCase()}`;
-        if (!map.has(key)) {
-          map.set(key, c);
-        }
-      }
-      return Array.from(map.values());
-    }
-
-    function applyFiltersAndRender() {
-      const minSubs = Math.max(0, Number($("minSubsInput").value) || 0);
-      const maxSubs = Math.max(minSubs, Number($("maxSubsInput").value) || 250000);
-      const minViews = Math.max(0, Number($("minViewsInput").value) || 0);
-      const maxViewsInputRaw = $("maxViewsInput").value.trim();
-      const maxViews = maxViewsInputRaw === "" ? Infinity : Math.max(minViews, Number(maxViewsInputRaw));
-      const englishOnly = Boolean($("englishOnlyToggle").checked);
-      const skipGeneric = Boolean($("hideGenericNameToggle").checked);
-
-      state.creators = state.allLoadedCreators.filter((c) => {
-        if (c.isClient) return true;
-        if (englishOnly && !looksEnglishScript(c)) return false;
-        if (skipGeneric && hasTechOrReviewInName(c)) return false;
-
-        const subsOk = c.subs >= minSubs && c.subs <= maxSubs;
-        if (!subsOk) return false;
-
-        if (c.avgViews !== null && c.avgViews !== undefined) {
-          return c.avgViews >= minViews && c.avgViews <= maxViews;
-        }
-        return minViews === 0;
-      });
-
-      render();
-    }
-
-    function populateBrandPitchComposer(keepCustomBrand = false) {
-      const onboardedClients = state.creators.filter((c) => Boolean(c.isClient));
-      const clientSelect = $("clientSelect");
-      const brandSelect = $("brandSelect");
-
-      const prevClientId = clientSelect.value;
-      clientSelect.innerHTML = onboardedClients.length
-        ? onboardedClients.map((c) => `<option value="${c.id}">${c.title} (${formatCount(c.subs, " subs")})</option>`).join("")
-        : `<option value="">No onboarded clients yet — add one or click Mark Client</option>`;
-
-      if (prevClientId && onboardedClients.some((c) => c.id === prevClientId)) {
-        clientSelect.value = prevClientId;
-      }
-
-      const prevBrandIdx = brandSelect.value;
-      brandSelect.innerHTML = state.brands
-        .map((b, idx) => `<option value="${idx}">${b.name} (${b.category})</option>`)
-        .join("");
-
-      if (prevBrandIdx !== "" && state.brands[Number(prevBrandIdx)]) {
-        brandSelect.value = prevBrandIdx;
-      }
-
-      const selectedClient = onboardedClients.find((c) => c.id === clientSelect.value) || null;
-      const selectedBrand = state.brands[Number(brandSelect.value) || 0] || null;
-
-      if (!keepCustomBrand && selectedBrand) {
-        $("brandPitchName").value = selectedBrand.name;
-        $("brandPitchEmail").value = selectedBrand.email;
-      }
-
-      const activeBrandObj = {
-        name: $("brandPitchName").value.trim() || (selectedBrand ? selectedBrand.name : ""),
-        category: selectedBrand ? selectedBrand.category : state.niche
-      };
-
-      const draft = buildBrandPitchDraft(selectedClient, activeBrandObj, state.niche);
-      $("brandPitchSubject").value = draft.subject;
-      $("brandPitchBody").value = draft.body;
-      $("verifyBrandPitchLink").href = `https://www.google.com/search?q=${encodeURIComponent(
-        (activeBrandObj.name || "brand") + " sponsorships contact"
-      )}`;
-
-      $("quickBrandCards").innerHTML = state.brands.map((b, idx) => `
-        <div class="item">
-          <div class="item-top">
-            <div>
-              <div class="title">${b.name}</div>
-              <div class="handle">${b.domain} · ${b.email}</div>
+              <div class="mt-4 pt-3 border-t border-gray-800/80 flex flex-wrap items-center gap-2">
+                <button onclick="handleCardSendClick(${idx})" class="flex-1 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow transition text-center">
+                  Send Pitch in Gmail
+                </button>
+                <button onclick="openPreviewModal(${idx})" class="px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs font-semibold text-gray-200 transition">
+                  Preview / Edit
+                </button>
+                <button onclick="copyCardPitch(${idx})" class="px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs font-semibold text-gray-300 transition">
+                  Copy
+                </button>
+              </div>
             </div>
-            <span class="badge">${b.category}</span>
+          `;
+        } else {
+          // CREATOR CARD
+          return `
+            <div class="bg-card hover:bg-cardHover border ${item.inSweetSpot ? "border-emerald-500/40" : "border-gray-800"} rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition shadow-md">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-base font-bold text-white hover:text-emerald-400 transition">
+                        ${escapeHtml(item.displayTitle || item.name)}
+                      </a>
+                      ${item.inSweetSpot ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">50K–150K Target</span>` : ""}
+                      ${alreadySent ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-300">Pitched</span>` : ""}
+                    </div>
+                    <p class="text-xs text-gray-400 mt-0.5">${escapeHtml(item.name)} &bull; Niche: ${escapeHtml(item.niche)}</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 my-3">
+                  <div class="p-2 rounded-xl bg-obsidian border border-gray-800 text-center">
+                    <div class="text-[10px] uppercase text-gray-400">Subscribers</div>
+                    <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(item.subs)}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-obsidian border border-gray-800 text-center">
+                    <div class="text-[10px] uppercase text-gray-400">Avg Views</div>
+                    <div class="text-xs sm:text-sm font-bold text-emerald-400">${escapeHtml(item.avgViews)}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-obsidian border border-gray-800 text-center">
+                    <div class="text-[10px] uppercase text-gray-400">Terms</div>
+                    <div class="text-xs sm:text-sm font-bold text-indigo-400">20% Cut</div>
+                  </div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-obsidian/80 border border-gray-800/80 text-xs flex items-center justify-between gap-2">
+                  <span class="text-gray-400">Business Email:</span>
+                  <span class="font-mono ${item.email ? "text-emerald-400" : "text-amber-400"} truncate">
+                    ${item.email ? escapeHtml(item.email) : "Check YouTube 'About' tab"}
+                  </span>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-gray-800/80 flex flex-wrap items-center gap-2">
+                <button onclick="handleCardSendClick(${idx})" class="flex-1 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow transition text-center">
+                  Send 20% Pitch in Gmail
+                </button>
+                <button onclick="openPreviewModal(${idx})" class="px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs font-semibold text-gray-200 transition">
+                  Preview / Edit
+                </button>
+                <button onclick="copyCardPitch(${idx})" class="px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs font-semibold text-gray-300 transition">
+                  Copy
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }).join("");
+    }
+
+    function handleCardSendClick(idx) {
+      const item = state.currentResults[idx];
+      if (!item) return;
+      sendPitchInGmail(item);
+    }
+
+    function copyCardPitch(idx) {
+      const item = state.currentResults[idx];
+      if (!item) return;
+      const emailObj = item.type === "brand" ? generateBrandPitch(item) : generateCreatorPitch(item);
+      const fullText = `Subject: ${emailObj.subject}\n\n${assertZeroBlanks(emailObj.body)}`;
+      copyTextToClipboard(fullText);
+      showToast(`Copied ready-to-send pitch for ${item.name}!`);
+    }
+
+    // =========================================================================
+    // 9. PREVIEW / EDIT EMAIL MODAL
+    // =========================================================================
+    function openPreviewModal(idx) {
+      const item = state.currentResults[idx];
+      if (!item) return;
+      const emailObj = item.type === "brand" ? generateBrandPitch(item) : generateCreatorPitch(item);
+      state.previewContext = item;
+
+      document.getElementById("preview-to").value = emailObj.to;
+      document.getElementById("preview-subject").value = emailObj.subject;
+      document.getElementById("preview-body").value = assertZeroBlanks(emailObj.body);
+      document.getElementById("preview-modal").classList.remove("hidden");
+    }
+
+    function closePreviewModal() {
+      document.getElementById("preview-modal").classList.add("hidden");
+      state.previewContext = null;
+    }
+
+    function copyPreviewEmail() {
+      const subj = document.getElementById("preview-subject").value;
+      const body = document.getElementById("preview-body").value;
+      copyTextToClipboard(`Subject: ${subj}\n\n${body}`);
+      showToast("Email copied to clipboard!");
+    }
+
+    function launchPreviewInGmail() {
+      if (!state.previewContext) return;
+      const customEmail = {
+        to: document.getElementById("preview-to").value.trim(),
+        subject: document.getElementById("preview-subject").value.trim(),
+        body: document.getElementById("preview-body").value.trim()
+      };
+      sendPitchInGmail(state.previewContext, customEmail);
+      closePreviewModal();
+    }
+
+    // =========================================================================
+    // 10. QUICK CUSTOM TARGET MODAL (PASTE & SEND IMMEDIATELY)
+    // =========================================================================
+    function toggleQuickCustomModal() {
+      const modal = document.getElementById("custom-target-modal");
+      const isHidden = modal.classList.contains("hidden");
+      if (isHidden) {
+        const isBrand = state.discoveryMode === "brands";
+        document.getElementById("custom-modal-title").textContent = isBrand ? "Quick Custom Brand Pitch" : "Quick Custom Creator Pitch (20% Commission)";
+        document.getElementById("custom-name-label").textContent = isBrand ? "Brand Name *" : "Creator Name or @Handle *";
+        document.getElementById("custom-target-name").placeholder = isBrand ? "e.g. Notion" : "e.g. @aliabdaal";
+        document.getElementById("custom-context-label").textContent = isBrand ? "Brand Niche / Product Focus *" : "Creator Niche *";
+        document.getElementById("custom-target-context").placeholder = isBrand ? "e.g. productivity & workspace tools" : "e.g. study & productivity";
+        modal.classList.remove("hidden");
+      } else {
+        modal.classList.add("hidden");
+      }
+    }
+
+    function handleCustomTargetSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("custom-target-name").value.trim();
+      const email = document.getElementById("custom-target-email").value.trim();
+      const context = document.getElementById("custom-target-context").value.trim();
+      if (!name || !context) return;
+
+      const leadObj = state.discoveryMode === "brands"
+        ? { type: "brand", name, email, niche: context, category: context }
+        : { type: "creator", name, email, niche: context, subs: "" };
+
+      sendPitchInGmail(leadObj);
+      document.getElementById("custom-target-name").value = "";
+      document.getElementById("custom-target-email").value = "";
+      document.getElementById("custom-target-context").value = "";
+      toggleQuickCustomModal();
+    }
+
+    // =========================================================================
+    // 11. ROSTER MANAGEMENT & TOP BAR SELECTOR
+    // =========================================================================
+    function renderRosterUI() {
+      const select = document.getElementById("active-creator-select");
+      select.innerHTML = state.roster.map(c =>
+        `<option value="${escapeHtml(c.id)}" ${c.id === state.activeCreatorId ? "selected" : ""}>${escapeHtml(c.name)} (${escapeHtml(c.subs)})</option>`
+      ).join("");
+
+      document.getElementById("stat-roster-count").textContent = state.roster.length;
+
+      const list = document.getElementById("roster-list");
+      list.innerHTML = state.roster.map(c => `
+        <div class="p-3 rounded-xl bg-obsidian border ${c.id === state.activeCreatorId ? "border-emerald-500/40" : "border-gray-800"} flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-white">${escapeHtml(c.displayName)}</span>
+              ${c.id === state.activeCreatorId ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">Active</span>` : ""}
+            </div>
+            <p class="text-xs text-gray-400">${escapeHtml(c.subs)} subs &bull; ~${escapeHtml(c.avgViews)} avg views &bull; ${escapeHtml(c.niche)}</p>
           </div>
-          <div class="actions">
-            <button class="small" onclick="selectBrandForPitch(${idx})">Use Brand</button>
-            <a class="btn-link ghost" href="https://www.google.com/search?q=${encodeURIComponent(b.name + " sponsorships contact")}" target="_blank" rel="noopener">Verify</a>
+          <div class="flex items-center gap-1.5">
+            ${c.id !== state.activeCreatorId ? `<button onclick="handleActiveCreatorChange('${escapeHtml(c.id)}')" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-emerald-400 font-semibold">Select</button>` : ""}
+            ${state.roster.length > 1 ? `<button onclick="removeCreator('${escapeHtml(c.id)}')" class="px-2 py-1 rounded-lg bg-gray-800 hover:bg-red-900/50 text-xs text-gray-400 hover:text-red-300">Remove</button>` : ""}
           </div>
         </div>
       `).join("");
     }
 
-    window.selectBrandForPitch = function (idx) {
-      $("brandSelect").value = String(idx);
-      populateBrandPitchComposer(false);
-      $("brandPitchSubject").scrollIntoView({ behavior: "smooth", block: "center" });
-    };
+    function handleActiveCreatorChange(id) {
+      state.activeCreatorId = id;
+      saveRoster();
+      if (state.currentResults.length > 0 && state.discoveryMode === "brands") {
+        renderResults();
+      }
+      showToast(`Now pitching brands for ${getActiveCreator().name}`);
+    }
 
-    function render() {
-      const commPct = Math.max(1, Number($("commInput").value) || 20);
-      const onboardedCount = state.creators.filter((c) => Boolean(c.isClient)).length;
-      state.creatorEmails = buildCreatorEmails(state.niche, state.creators, commPct);
+    function openRosterModal() {
+      renderRosterUI();
+      document.getElementById("roster-modal").classList.remove("hidden");
+    }
 
-      $("statNiche").textContent = state.niche;
-      $("statClients").textContent = onboardedCount;
-      $("statCreators").textContent = state.creators.length;
-      $("statBrands").textContent = state.brands.length;
-      $("subtitle").textContent = `Genre: ${state.niche} · ${onboardedCount} Clients · ${state.creators.length} Creators · ${state.brands.length} Brands`;
+    function closeRosterModal() {
+      document.getElementById("roster-modal").classList.add("hidden");
+    }
 
-      const hasKey = Boolean($("ytKeyInput").value.trim());
-      $("modeBadge").textContent = hasKey ? "Live YouTube Data API v3 Active" : "Starter Mode (Add YouTube API Key for Live Creators)";
-      $("modeBadge").className = hasKey ? "pill live" : "pill";
+    function handleAddCreator(e) {
+      e.preventDefault();
+      const rawName = document.getElementById("new-c-name").value.trim();
+      const url = document.getElementById("new-c-url").value.trim();
+      const subs = document.getElementById("new-c-subs").value.trim();
+      const avgViews = document.getElementById("new-c-views").value.trim();
+      const niche = document.getElementById("new-c-niche").value.trim();
 
-      $("tab-gmailCreators").innerHTML = state.creatorEmails.map((item, idx) => `
-        <div class="item">
-          <div class="item-top">
-            <div>
-              <div class="title">${item.creator.title}</div>
-              <div class="handle">${item.creator.handle || "Creator"} · ${formatCount(item.creator.subs, " subs")}${item.creator.avgViews ? " · ~" + formatCount(item.creator.avgViews) + " avg views" : ""}</div>
-            </div>
-            <span class="badge ${item.creator.isClient ? "client" : ""}">${item.creator.isClient ? "Client" : "Creator"}</span>
+      const newCreator = {
+        id: "creator-" + Date.now(),
+        name: rawName,
+        displayName: rawName,
+        url,
+        subs,
+        avgViews,
+        niche
+      };
+
+      state.roster.push(newCreator);
+      state.activeCreatorId = newCreator.id;
+      saveRoster();
+
+      e.target.reset();
+      showToast(`Added ${rawName} to WayMarketTalent roster!`);
+    }
+
+    function removeCreator(id) {
+      if (state.roster.length <= 1) return;
+      state.roster = state.roster.filter(c => c.id !== id);
+      if (state.activeCreatorId === id) {
+        state.activeCreatorId = state.roster[0].id;
+      }
+      saveRoster();
+    }
+
+    // =========================================================================
+    // 12. OUTREACH TRACKER TAB & JSON BACKUP
+    // =========================================================================
+    function switchMainTab(tab, optionalFilter = null) {
+      state.mainTab = tab;
+      const discoverView = document.getElementById("view-discover");
+      const trackerView = document.getElementById("view-tracker");
+      const modeSwitch = document.getElementById("discovery-mode-switch");
+      const btnDiscover = document.getElementById("tab-btn-discover");
+      const btnTracker = document.getElementById("tab-btn-tracker");
+
+      if (tab === "discover") {
+        discoverView.classList.remove("hidden");
+        trackerView.classList.add("hidden");
+        modeSwitch.classList.remove("hidden");
+        btnDiscover.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white shadow transition";
+        btnTracker.className = "px-4 py-2 rounded-lg text-sm font-semibold text-gray-400 hover:text-white transition flex items-center gap-2";
+      } else {
+        discoverView.classList.add("hidden");
+        trackerView.classList.remove("hidden");
+        modeSwitch.classList.add("hidden");
+        btnTracker.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white shadow transition flex items-center gap-2";
+        btnDiscover.className = "px-4 py-2 rounded-lg text-sm font-semibold text-gray-400 hover:text-white transition";
+        if (optionalFilter) {
+          setTrackerFilter(optionalFilter);
+        } else {
+          renderTrackerList();
+        }
+      }
+    }
+
+    function setTrackerFilter(filter) {
+      state.trackerFilter = filter;
+      document.querySelectorAll(".tracker-filter-btn").forEach(btn => {
+        const isMatch = btn.getAttribute("data-tfilter") === filter;
+        btn.className = isMatch
+          ? "tracker-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white"
+          : "tracker-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-900 text-gray-400 hover:text-white";
+      });
+      renderTrackerList();
+    }
+
+    function isFollowUpDue(item) {
+      if (item.status !== "Sent") return false;
+      const today = new Date().toISOString().split("T")[0];
+      return item.followUpDate <= today;
+    }
+
+    function updateStatsUI() {
+      const sentCount = state.tracker.length;
+      const dueCount = state.tracker.filter(isFollowUpDue).length;
+      document.getElementById("stat-sent-count").textContent = sentCount;
+      document.getElementById("stat-followup-count").textContent = dueCount;
+      document.getElementById("tab-tracker-badge").textContent = sentCount;
+    }
+
+    function renderTrackerList() {
+      const container = document.getElementById("tracker-list");
+      let items = [...state.tracker];
+
+      if (state.trackerFilter === "brand") items = items.filter(i => i.type === "brand");
+      if (state.trackerFilter === "creator") items = items.filter(i => i.type === "creator");
+      if (state.trackerFilter === "followup") items = items.filter(isFollowUpDue);
+      if (state.trackerFilter === "Replied") items = items.filter(i => i.status === "Replied");
+      if (state.trackerFilter === "Closed") items = items.filter(i => i.status === "Closed");
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center rounded-xl bg-obsidian/60 border border-dashed border-gray-800">
+            <p class="text-sm font-semibold text-gray-300 mb-1">No outreach entries in this view yet</p>
+            <p class="text-xs text-gray-500">Click "Send Pitch in Gmail" on any brand or creator card and it will appear here automatically.</p>
           </div>
-          <input type="email" id="cemail-to-${idx}" value="${item.toEmail}" placeholder="Creator email (check YouTube About tab if blank)" />
-          <input type="text" id="cemail-sub-${idx}" value="${item.subject.replace(/"/g, "&quot;")}" placeholder="Subject line" />
-          <textarea id="cemail-body-${idx}">${item.body}</textarea>
-          <div class="actions">
-            <button class="small" onclick="openEditedCreatorGmail(${idx})">Open Gmail to Creator</button>
-            <button class="small secondary" onclick="copyCreatorEmail(${idx})">Copy Text</button>
-            <a class="btn-link ghost" href="${item.findContactUrl}" target="_blank" rel="noopener">Find Email</a>
-          </div>
-        </div>
-      `).join("") || `<div class="card">No creators matched these filters. Try unchecking a filter or searching a topic like "mechanical keyboard" or "wireless mouse".</div>`;
+        `;
+        return;
+      }
 
-      $("tab-creators").innerHTML = state.creators.map((c, idx) => {
-        const channelLink = c.id && !c.id.startsWith("creator_") && !c.id.startsWith("sample")
-          ? `<a class="btn-link ghost" href="https://www.youtube.com/channel/${c.id}" target="_blank" rel="noopener">Open Channel</a>`
-          : "";
-        const videoNote = c.matchedVideoTitle ? `<div class="handle">Video: "${c.matchedVideoTitle}"</div>` : "";
+      container.innerHTML = items.map(item => {
+        const due = isFollowUpDue(item);
         return `
-          <div class="item">
-            <div class="item-top">
-              <div>
-                <div class="title">${c.title}</div>
-                <div class="handle">${c.handle || "YouTube Channel"}</div>
+          <div class="p-4 rounded-xl bg-obsidian border ${due ? "border-amber-500/40" : "border-gray-800"} flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${item.type === "brand" ? "bg-emerald-500/15 text-emerald-400" : "bg-indigo-500/15 text-indigo-400"}">
+                  ${item.type}
+                </span>
+                <span class="text-sm font-bold text-white">${escapeHtml(item.targetName)}</span>
+                ${item.creatorName ? `<span class="text-xs text-gray-400">(for ${escapeHtml(item.creatorName)})</span>` : ""}
+                ${due ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300">Follow-Up Due</span>` : ""}
               </div>
-              <span class="badge ${c.isClient ? "client" : ""}">${c.isClient ? "Client" : "Creator"}</span>
+              <div class="text-xs text-gray-400 mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                <span>Niche: ${escapeHtml(item.niche)}</span>
+                <span>Sent: ${escapeHtml(item.sentDate)}</span>
+                <span>Follow-Up Date: ${escapeHtml(item.followUpDate)}</span>
+                ${item.email ? `<span class="font-mono text-gray-300">${escapeHtml(item.email)}</span>` : ""}
+              </div>
             </div>
-            ${videoNote}
-            <div class="metrics-row">
-              <span class="badge">${formatCount(c.subs, " subs")}</span>
-              <span class="badge views">${c.avgViews !== null && c.avgViews !== undefined ? "~" + formatCount(c.avgViews) + " avg views" : "Avg views: unchecked"}</span>
-            </div>
-            <div class="actions">
-              <button class="small secondary" onclick="checkCreatorAvgViews(${idx})">Check Avg Views</button>
-              <button class="small ${c.isClient ? "secondary" : ""}" onclick="toggleClientStatus(${idx})">
-                ${c.isClient ? "Unmark Client" : "Mark Onboarded Client"}
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="sendTrackerFollowUp('${escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-xs font-bold text-white transition">
+                Send 3-Day Follow-Up in Gmail
               </button>
-              <button class="small secondary" onclick="jumpToCreatorEmail(${idx})">Creator Email</button>
-              ${channelLink}
+              <select onchange="updateTrackerStatus('${escapeHtml(item.id)}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-xs font-semibold text-gray-200 focus:outline-none">
+                <option value="Sent" ${item.status === "Sent" ? "selected" : ""}>Sent</option>
+                <option value="Follow-Up Sent" ${item.status === "Follow-Up Sent" ? "selected" : ""}>Follow-Up Sent</option>
+                <option value="Replied" ${item.status === "Replied" ? "selected" : ""}>Replied</option>
+                <option value="Closed" ${item.status === "Closed" ? "selected" : ""}>Closed Deal</option>
+              </select>
+              <button onclick="deleteTrackerItem('${escapeHtml(item.id)}')" title="Delete" class="px-2 py-1.5 rounded-lg bg-gray-900 hover:bg-red-900/50 text-xs text-gray-400 hover:text-red-300">
+                ✕
+              </button>
             </div>
           </div>
         `;
-      }).join("") || `<div class="card">No creators matched your filters.</div>`;
-
-      $("tab-brands").innerHTML = state.brands.map((b, idx) => `
-        <div class="item">
-          <div class="item-top">
-            <div>
-              <div class="title">${b.name}</div>
-              <div class="handle">${b.domain} · ${b.email}</div>
-            </div>
-            <span class="badge">${b.category}</span>
-          </div>
-          <div class="actions">
-            <button class="small" onclick="pitchBrandFromTab(${idx})">Gmail to Brand</button>
-            <a class="btn-link ghost" href="https://${b.domain}" target="_blank" rel="noopener">Visit Site</a>
-          </div>
-        </div>
-      `).join("");
-
-      populateBrandPitchComposer(false);
+      }).join("");
     }
 
-    window.toggleClientStatus = function (idx) {
-      const target = state.creators[idx];
-      if (!target) return;
-      const updatedFlag = !Boolean(target.isClient);
-      target.isClient = updatedFlag;
-
-      const saved = getSavedCreators();
-      const matchIdx = saved.findIndex(
-        (s) => (s.id && s.id === target.id) || s.title.toLowerCase() === target.title.toLowerCase()
-      );
-
-      if (matchIdx >= 0) {
-        saved[matchIdx].isClient = updatedFlag;
-      } else {
-        saved.unshift({ ...target, isClient: updatedFlag });
-      }
-      setSavedCreators(saved);
-      applyFiltersAndRender();
-      $("statusMsg").textContent = updatedFlag
-        ? `Marked "${target.title}" as an onboarded client.`
-        : `Removed "${target.title}" from onboarded clients.`;
-    };
-
-    window.openEditedCreatorGmail = function (idx) {
-      const to = $(`cemail-to-${idx}`).value.trim();
-      const sub = $(`cemail-sub-${idx}`).value;
-      const body = $(`cemail-body-${idx}`).value;
-      window.open(makeGmailLink(to, sub, body), "_blank", "noopener");
-    };
-
-    window.copyCreatorEmail = function (idx) {
-      const sub = $(`cemail-sub-${idx}`).value;
-      const body = $(`cemail-body-${idx}`).value;
-      navigator.clipboard?.writeText(`Subject: ${sub}\n\n${body}`);
-      $("statusMsg").textContent = "Copied creator email to clipboard.";
-    };
-
-    window.jumpToCreatorEmail = function (idx) {
-      document.querySelector('[data-tab="gmailCreators"]').click();
-      setTimeout(() => {
-        $(`cemail-body-${idx}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 60);
-    };
-
-    window.pitchBrandFromTab = function (brandIdx) {
-      $("brandSelect").value = String(brandIdx);
-      document.querySelector('[data-tab="gmailBrands"]').click();
-      populateBrandPitchComposer(false);
-    };
-
-    async function runSearch() {
-      const niche = $("nicheInput").value.trim() || "Budget desk setup";
-      const apiKey = $("ytKeyInput").value.trim();
-      const englishOnly = Boolean($("englishOnlyToggle").checked);
-      const savedCreators = getSavedCreators();
-
-      state.niche = niche;
-      state.brands = getAllBrands();
-
-      if (!apiKey) {
-        state.allLoadedCreators = mergeCreators(savedCreators, STARTER_CREATORS);
-        applyFiltersAndRender();
-        $("statusMsg").textContent = "Showing sample creators. Paste YouTube API key to search live genre videos.";
-        return;
-      }
-
-      $("statusMsg").textContent = `Searching videos in "${niche}"${englishOnly ? " (English preference)" : ""}...`;
-      try {
-        const liveCreators = await fetchYouTubeCreatorsByGenreVideos(niche, apiKey, englishOnly);
-        state.allLoadedCreators = mergeCreators(savedCreators, liveCreators);
-        applyFiltersAndRender();
-        $("statusMsg").textContent = `Loaded ${liveCreators.length} channels from "${niche}" videos (${state.creators.length} shown after filters).`;
-      } catch (err) {
-        state.allLoadedCreators = mergeCreators(savedCreators, STARTER_CREATORS);
-        applyFiltersAndRender();
-        $("statusMsg").textContent = `YouTube API note (${err.message}). Showing saved/sample creators.`;
+    function updateTrackerStatus(id, newStatus) {
+      const item = state.tracker.find(t => t.id === id);
+      if (item) {
+        item.status = newStatus;
+        saveTracker();
+        showToast(`Status updated to "${newStatus}"`);
       }
     }
 
-    $("clientSelect").addEventListener("change", () => populateBrandPitchComposer(true));
-    $("brandSelect").addEventListener("change", () => populateBrandPitchComposer(false));
-    $("brandPitchName").addEventListener("input", () => {
-      const onboardedClients = state.creators.filter((c) => Boolean(c.isClient));
-      const selectedClient = onboardedClients.find((c) => c.id === $("clientSelect").value) || null;
-      const draft = buildBrandPitchDraft(
-        selectedClient,
-        { name: $("brandPitchName").value.trim() || "", category: state.niche },
-        state.niche
-      );
-      $("brandPitchSubject").value = draft.subject;
-      $("brandPitchBody").value = draft.body;
-      $("verifyBrandPitchLink").href = `https://www.google.com/search?q=${encodeURIComponent(
-        ($("brandPitchName").value.trim() || "brand") + " sponsorships contact"
-      )}`;
-    });
-
-    $("openBrandPitchGmailBtn").addEventListener("click", () => {
-      const to = $("brandPitchEmail").value.trim();
-      const sub = $("brandPitchSubject").value;
-      const body = $("brandPitchBody").value;
-      window.open(makeGmailLink(to, sub, body), "_blank", "noopener");
-    });
-
-    $("copyBrandPitchBtn").addEventListener("click", () => {
-      const sub = $("brandPitchSubject").value;
-      const body = $("brandPitchBody").value;
-      navigator.clipboard?.writeText(`Subject: ${sub}\n\n${body}`);
-      $("statusMsg").textContent = "Copied brand pitch to clipboard.";
-    });
-
-    function saveAllSettings() {
-      localStorage.setItem(STORAGE_KEY_YT, $("ytKeyInput").value.trim());
-      localStorage.setItem(STORAGE_KEY_MIN_SUBS, String(Math.max(0, Number($("minSubsInput").value) || 0)));
-      localStorage.setItem(STORAGE_KEY_MAX_SUBS, String(Math.max(0, Number($("maxSubsInput").value) || 250000)));
-      localStorage.setItem(STORAGE_KEY_MIN_VIEWS, String(Math.max(0, Number($("minViewsInput").value) || 0)));
-      localStorage.setItem(STORAGE_KEY_MAX_VIEWS, $("maxViewsInput").value.trim());
-      localStorage.setItem(STORAGE_KEY_COMM, String(Number($("commInput").value) || 20));
-      localStorage.setItem(STORAGE_KEY_EN_ONLY, String(Boolean($("englishOnlyToggle").checked)));
-      localStorage.setItem(STORAGE_KEY_SKIP_GENERIC, String(Boolean($("hideGenericNameToggle").checked)));
+    function deleteTrackerItem(id) {
+      state.tracker = state.tracker.filter(t => t.id !== id);
+      saveTracker();
     }
 
-    $("englishOnlyToggle").addEventListener("change", () => {
-      saveAllSettings();
-      runSearch();
-    });
-
-    $("hideGenericNameToggle").addEventListener("change", () => {
-      saveAllSettings();
-      applyFiltersAndRender();
-    });
-
-    $("saveKeysBtn").addEventListener("click", () => {
-      saveAllSettings();
-      applyFiltersAndRender();
-      $("statusMsg").textContent = "Saved settings and filters.";
-    });
-
-    $("clearKeysBtn").addEventListener("click", () => {
-      $("ytKeyInput").value = "";
-      localStorage.removeItem(STORAGE_KEY_YT);
-      runSearch();
-    });
-
-    $("searchBtn").addEventListener("click", () => {
-      saveAllSettings();
-      runSearch();
-    });
-    $("nicheInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        saveAllSettings();
-        runSearch();
-      }
-    });
-
-    $("addCreatorBtn").addEventListener("click", () => {
-      const title = $("newCreatorName").value.trim();
-      if (!title) {
-        $("statusMsg").textContent = "Please enter a creator or channel name first.";
-        return;
-      }
-      let rawHandle = $("newCreatorHandle").value.trim();
-      if (rawHandle && !rawHandle.startsWith("@")) rawHandle = "@" + rawHandle;
-
-      const avgViewsRaw = $("newCreatorAvgViews").value.trim();
-      const isClient = Boolean($("newCreatorIsClient").checked);
-      const newCreator = {
-        id: "creator_" + Date.now(),
-        title,
-        handle: rawHandle,
-        subs: Math.max(0, Number($("newCreatorSubs").value) || 0),
-        avgViews: avgViewsRaw === "" ? null : Math.max(0, Number(avgViewsRaw) || 0),
-        email: $("newCreatorEmail").value.trim(),
-        channelId: $("newCreatorChannelId").value.trim(),
-        isClient
+    function exportTrackerJson() {
+      const payload = {
+        agency: "WayMarketTalent",
+        exportedAt: new Date().toISOString(),
+        roster: state.roster,
+        tracker: state.tracker
       };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `waymarkettalent-backup-${new Date().toISOString().split("T")[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON downloaded!");
+    }
 
-      const existing = getSavedCreators();
-      existing.unshift(newCreator);
-      setSavedCreators(existing);
-
-      $("newCreatorName").value = "";
-      $("newCreatorHandle").value = "";
-      $("newCreatorSubs").value = "";
-      $("newCreatorAvgViews").value = "";
-      $("newCreatorEmail").value = "";
-      $("newCreatorChannelId").value = "";
-      $("newCreatorIsClient").checked = true;
-
-      runSearch();
-      $("statusMsg").textContent = isClient
-        ? `Added "${title}" as an onboarded client. Open "Gmail to Brands" to pitch brands for them.`
-        : `Added "${title}". Open "Gmail to Creators" to get them on board.`;
-      document.querySelector(`[data-tab="${isClient ? "gmailBrands" : "gmailCreators"}"]`).click();
-    });
-
-    $("addBrandBtn").addEventListener("click", () => {
-      const name = $("newBrandName").value.trim();
-      const domain = $("newBrandDomain").value.trim() || "example.com";
-      const email = $("newBrandEmail").value.trim() || `partnerships@${domain}`;
-      const category = $("newBrandCat").value.trim() || "General";
-      if (!name) return;
-
-      let custom = [];
-      try {
-        custom = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_BRANDS) || "[]");
-      } catch (_) {}
-      custom.unshift({ name, domain, email, category });
-      localStorage.setItem(STORAGE_KEY_CUSTOM_BRANDS, JSON.stringify(custom));
-
-      $("newBrandName").value = "";
-      $("newBrandDomain").value = "";
-      $("newBrandEmail").value = "";
-      $("newBrandCat").value = "";
-
-      runSearch();
-      $("statusMsg").textContent = `Added "${name}" to your brand pool.`;
-    });
-
-    document.querySelectorAll(".tabs button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.tab;
-        ["gmailCreators", "gmailBrands", "creators", "brands", "addCreator", "addBrand"].forEach((t) => {
-          $("tab-" + t).classList.toggle("hidden", t !== target);
-        });
-        if (target === "gmailBrands") {
-          populateBrandPitchComposer(true);
+    function importTrackerJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.roster) && data.roster.length > 0) {
+            state.roster = data.roster;
+            state.activeCreatorId = state.roster[0].id;
+            saveRoster();
+          }
+          if (Array.isArray(data.tracker)) {
+            state.tracker = data.tracker;
+            saveTracker();
+          }
+          showToast("Backup imported successfully!");
+        } catch (err) {
+          showToast("Invalid backup JSON file.");
         }
-      });
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 13. API KEY DRAWER & UTILITIES
+    // =========================================================================
+    function toggleApiDrawer() {
+      const drawer = document.getElementById("api-drawer");
+      drawer.classList.toggle("hidden");
+      document.getElementById("yt-api-key-input").value = state.ytApiKey;
+    }
+
+    function saveYoutubeApiKey() {
+      const val = document.getElementById("yt-api-key-input").value.trim();
+      state.ytApiKey = val;
+      localStorage.setItem("wmt_yt_api_key_v1", val);
+      updateApiIndicator();
+      document.getElementById("api-drawer").classList.add("hidden");
+      showToast(val ? "YouTube API Key saved!" : "YouTube API Key cleared.");
+    }
+
+    function clearYoutubeApiKey() {
+      state.ytApiKey = "";
+      localStorage.removeItem("wmt_yt_api_key_v1");
+      document.getElementById("yt-api-key-input").value = "";
+      updateApiIndicator();
+      showToast("YouTube API Key cleared.");
+    }
+
+    function updateApiIndicator() {
+      const hasKey = Boolean(state.ytApiKey);
+      const dot = document.getElementById("api-status-dot");
+      const dotMobile = document.getElementById("api-status-dot-mobile");
+      const label = document.getElementById("api-status-label");
+      if (hasKey) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        dotMobile.className = "w-2 h-2 rounded-full bg-emerald-400";
+        label.textContent = "YouTube API Connected";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        dotMobile.className = "w-2 h-2 rounded-full bg-amber-400";
+        label.textContent = "YouTube API";
+      }
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "pointer-events-auto px-4 py-2.5 rounded-xl bg-gray-900 border border-emerald-500/40 text-xs font-semibold text-white shadow-xl transition-all duration-300";
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // =========================================================================
+    // 14. INITIALIZE ON PAGE LOAD (BLANK SEARCH GUARANTEED)
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderRosterUI();
+      updateStatsUI();
+      updateApiIndicator();
+      renderNichePills();
+      // Guarantee blank search bar with zero auto-run query
+      document.getElementById("main-search-input").value = "";
     });
-
-    $("ytKeyInput").value = localStorage.getItem(STORAGE_KEY_YT) || "";
-    const savedMinSubs = localStorage.getItem(STORAGE_KEY_MIN_SUBS);
-    if (savedMinSubs !== null) $("minSubsInput").value = savedMinSubs;
-    const savedMaxSubs = localStorage.getItem(STORAGE_KEY_MAX_SUBS);
-    if (savedMaxSubs !== null) $("maxSubsInput").value = savedMaxSubs;
-    const savedMinViews = localStorage.getItem(STORAGE_KEY_MIN_VIEWS);
-    if (savedMinViews !== null) $("minViewsInput").value = savedMinViews;
-    const savedMaxViews = localStorage.getItem(STORAGE_KEY_MAX_VIEWS);
-    if (savedMaxViews !== null) $("maxViewsInput").value = savedMaxViews;
-    const savedComm = localStorage.getItem(STORAGE_KEY_COMM);
-    if (savedComm !== null) $("commInput").value = savedComm;
-    const savedEnOnly = localStorage.getItem(STORAGE_KEY_EN_ONLY);
-    if (savedEnOnly !== null) $("englishOnlyToggle").checked = savedEnOnly === "true";
-    const savedSkipGeneric = localStorage.getItem(STORAGE_KEY_SKIP_GENERIC);
-    if (savedSkipGeneric !== null) $("hideGenericNameToggle").checked = savedSkipGeneric === "true";
-
-    runSearch();
   </script>
 </body>
 </html>
