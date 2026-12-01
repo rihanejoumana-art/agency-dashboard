@@ -134,6 +134,22 @@
       margin-top: 10px;
     }
 
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .toggle-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
     .pill {
       display: inline-block;
       font-size: 0.78rem;
@@ -298,12 +314,12 @@
     <header>
       <div>
         <h1>Sponsorship Agency Dashboard</h1>
-        <div class="sub" id="subtitle">Niche: Budget desk setup · 0 Creators · 0 Brands</div>
+        <div class="sub" id="subtitle">Genre: Budget desk setup · 0 Creators · 0 Brands</div>
       </div>
       <div class="pill" id="modeBadge">Starter Mode (Add YouTube API Key for Live Creators)</div>
 
       <div class="search-row">
-        <input id="nicheInput" type="text" value="Budget desk setup" placeholder="Enter video genre/topic (e.g. tech review, budget desk setup, home gym)" />
+        <input id="nicheInput" type="text" value="Budget desk setup" placeholder="Try specific topic like mechanical keyboard, monitor arm, wireless mouse" />
         <button id="searchBtn">Search Genre Videos &amp; Refresh</button>
       </div>
     </header>
@@ -329,8 +345,19 @@
         <input id="maxViewsInput" type="number" value="500000" min="0" step="5000" style="width:120px;" />
       </div>
 
+      <div class="toggle-row">
+        <label>
+          <input id="englishOnlyToggle" type="checkbox" checked style="width:auto;" />
+          <span>English-speaking filter (relevanceLanguage=en + script check)</span>
+        </label>
+        <label>
+          <input id="hideGenericNameToggle" type="checkbox" style="width:auto;" />
+          <span>Skip channels with "tech" or "review" in their name</span>
+        </label>
+      </div>
+
       <div class="status-msg" id="statusMsg">
-        Searches videos matching your genre/topic first so creators don't need those words in their channel name.
+        Tip: Search topics like "mechanical keyboard" or "wireless mouse" instead of "tech review" to find personal/branded channels without "tech" in their name.
       </div>
     </section>
 
@@ -456,6 +483,8 @@
     const STORAGE_KEY_MIN_VIEWS = "agency_min_views_v1";
     const STORAGE_KEY_MAX_VIEWS = "agency_max_views_v1";
     const STORAGE_KEY_COMM = "agency_comm_pct_v1";
+    const STORAGE_KEY_EN_ONLY = "agency_en_only_v1";
+    const STORAGE_KEY_SKIP_GENERIC = "agency_skip_generic_v1";
     const STORAGE_KEY_CUSTOM_BRANDS = "agency_custom_brands_v1";
     const STORAGE_KEY_SAVED_CREATORS = "agency_saved_creators_v1";
     const STORAGE_KEY_LEGACY_MY_CREATORS = "agency_my_creators_v1";
@@ -502,6 +531,22 @@
       if (num >= 1000000) return (num / 1000000).toFixed(1) + "M" + suffix;
       if (num >= 1000) return Math.round(num / 1000) + "K" + suffix;
       return num + suffix;
+    }
+
+    function looksEnglishScript(creator) {
+      const text = `${creator.title || ""} ${creator.matchedVideoTitle || ""}`.trim();
+      if (!text) return true;
+      const nonLatinRegex = /[\u0400-\u04FF\u0590-\u06FF\u0900-\u097F\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/;
+      if (nonLatinRegex.test(text)) return false;
+
+      const lang = (creator.lang || "").toLowerCase();
+      if (lang && !lang.startsWith("en")) return false;
+      return true;
+    }
+
+    function hasTechOrReviewInName(creator) {
+      const combined = `${creator.title || ""} ${creator.handle || ""}`.toLowerCase();
+      return /\b(tech|review|reviews)\b/.test(combined) || combined.includes("techreview");
     }
 
     function getSavedCreators() {
@@ -584,10 +629,10 @@
       return { subject, body };
     }
 
-    // Searches VIDEOS matching the genre/topic first so creators don't need those words in their channel name
-    async function fetchYouTubeCreatorsByGenreVideos(query, apiKey) {
+    async function fetchYouTubeCreatorsByGenreVideos(query, apiKey, englishOnly) {
+      const langParam = englishOnly ? "&relevanceLanguage=en" : "";
       const videoSearchUrl =
-        `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=50` +
+        `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=50${langParam}` +
         `&q=${encodeURIComponent(query)}&key=${encodeURIComponent(apiKey)}`;
 
       const searchRes = await fetch(videoSearchUrl);
@@ -602,7 +647,8 @@
         if (chId && !channelToSampleVideo.has(chId)) {
           channelToSampleVideo.set(chId, {
             channelTitle: item.snippet?.channelTitle || "Untitled Channel",
-            matchedVideoTitle: item.snippet?.title || ""
+            matchedVideoTitle: item.snippet?.title || "",
+            lang: item.snippet?.defaultAudioLanguage || item.snippet?.defaultLanguage || ""
           });
         }
       }
@@ -631,6 +677,7 @@
             hiddenSubs: Boolean(ch.statistics?.hiddenSubscriberCount),
             uploadsPlaylistId: ch.contentDetails?.relatedPlaylists?.uploads || "",
             matchedVideoTitle: sample.matchedVideoTitle || "",
+            lang: ch.snippet?.defaultLanguage || sample.lang || "",
             avgViews: null,
             isClient: false
           };
@@ -722,9 +769,14 @@
       const minViews = Math.max(0, Number($("minViewsInput").value) || 0);
       const maxViewsInputRaw = $("maxViewsInput").value.trim();
       const maxViews = maxViewsInputRaw === "" ? Infinity : Math.max(minViews, Number(maxViewsInputRaw));
+      const englishOnly = Boolean($("englishOnlyToggle").checked);
+      const skipGeneric = Boolean($("hideGenericNameToggle").checked);
 
       state.creators = state.allLoadedCreators.filter((c) => {
         if (c.isClient) return true;
+        if (englishOnly && !looksEnglishScript(c)) return false;
+        if (skipGeneric && hasTechOrReviewInName(c)) return false;
+
         const subsOk = c.subs >= minSubs && c.subs <= maxSubs;
         if (!subsOk) return false;
 
@@ -836,13 +888,13 @@
             <a class="btn-link ghost" href="${item.findContactUrl}" target="_blank" rel="noopener">Find Email</a>
           </div>
         </div>
-      `).join("") || `<div class="card">No creators in this range. Adjust Min/Max Subs or Min/Max Avg Views and refresh.</div>`;
+      `).join("") || `<div class="card">No creators matched these filters. Try unchecking a filter or searching a topic like "mechanical keyboard" or "wireless mouse".</div>`;
 
       $("tab-creators").innerHTML = state.creators.map((c, idx) => {
         const channelLink = c.id && !c.id.startsWith("creator_") && !c.id.startsWith("sample")
           ? `<a class="btn-link ghost" href="https://www.youtube.com/channel/${c.id}" target="_blank" rel="noopener">Open Channel</a>`
           : "";
-        const videoNote = c.matchedVideoTitle ? `<div class="handle">Video match: "${c.matchedVideoTitle}"</div>` : "";
+        const videoNote = c.matchedVideoTitle ? `<div class="handle">Video: "${c.matchedVideoTitle}"</div>` : "";
         return `
           <div class="item">
             <div class="item-top">
@@ -867,7 +919,7 @@
             </div>
           </div>
         `;
-      }).join("") || `<div class="card">No creators matched your sub/view filters.</div>`;
+      }).join("") || `<div class="card">No creators matched your filters.</div>`;
 
       $("tab-brands").innerHTML = state.brands.map((b, idx) => `
         <div class="item">
@@ -941,6 +993,7 @@
     async function runSearch() {
       const niche = $("nicheInput").value.trim() || "Budget desk setup";
       const apiKey = $("ytKeyInput").value.trim();
+      const englishOnly = Boolean($("englishOnlyToggle").checked);
       const savedCreators = getSavedCreators();
 
       state.niche = niche;
@@ -949,16 +1002,16 @@
       if (!apiKey) {
         state.allLoadedCreators = mergeCreators(savedCreators, STARTER_CREATORS);
         applyFiltersAndRender();
-        $("statusMsg").textContent = "Showing sample creators with avg view estimates. Paste YouTube API key to search live genre videos.";
+        $("statusMsg").textContent = "Showing sample creators. Paste YouTube API key to search live genre videos.";
         return;
       }
 
-      $("statusMsg").textContent = `Searching videos in genre "${niche}" to find creators...`;
+      $("statusMsg").textContent = `Searching videos in "${niche}"${englishOnly ? " (English preference)" : ""}...`;
       try {
-        const liveCreators = await fetchYouTubeCreatorsByGenreVideos(niche, apiKey);
+        const liveCreators = await fetchYouTubeCreatorsByGenreVideos(niche, apiKey, englishOnly);
         state.allLoadedCreators = mergeCreators(savedCreators, liveCreators);
         applyFiltersAndRender();
-        $("statusMsg").textContent = `Found ${liveCreators.length} creators from "${niche}" videos. Tap "Check Avg Views" on any channel.`;
+        $("statusMsg").textContent = `Loaded ${liveCreators.length} channels from "${niche}" videos (${state.creators.length} shown after filters).`;
       } catch (err) {
         state.allLoadedCreators = mergeCreators(savedCreators, STARTER_CREATORS);
         applyFiltersAndRender();
@@ -1004,12 +1057,24 @@
       localStorage.setItem(STORAGE_KEY_MIN_VIEWS, String(Math.max(0, Number($("minViewsInput").value) || 0)));
       localStorage.setItem(STORAGE_KEY_MAX_VIEWS, $("maxViewsInput").value.trim());
       localStorage.setItem(STORAGE_KEY_COMM, String(Number($("commInput").value) || 20));
+      localStorage.setItem(STORAGE_KEY_EN_ONLY, String(Boolean($("englishOnlyToggle").checked)));
+      localStorage.setItem(STORAGE_KEY_SKIP_GENERIC, String(Boolean($("hideGenericNameToggle").checked)));
     }
+
+    $("englishOnlyToggle").addEventListener("change", () => {
+      saveAllSettings();
+      runSearch();
+    });
+
+    $("hideGenericNameToggle").addEventListener("change", () => {
+      saveAllSettings();
+      applyFiltersAndRender();
+    });
 
     $("saveKeysBtn").addEventListener("click", () => {
       saveAllSettings();
       applyFiltersAndRender();
-      $("statusMsg").textContent = "Saved subscriber and view filters.";
+      $("statusMsg").textContent = "Saved settings and filters.";
     });
 
     $("clearKeysBtn").addEventListener("click", () => {
@@ -1118,6 +1183,10 @@
     if (savedMaxViews !== null) $("maxViewsInput").value = savedMaxViews;
     const savedComm = localStorage.getItem(STORAGE_KEY_COMM);
     if (savedComm !== null) $("commInput").value = savedComm;
+    const savedEnOnly = localStorage.getItem(STORAGE_KEY_EN_ONLY);
+    if (savedEnOnly !== null) $("englishOnlyToggle").checked = savedEnOnly === "true";
+    const savedSkipGeneric = localStorage.getItem(STORAGE_KEY_SKIP_GENERIC);
+    if (savedSkipGeneric !== null) $("hideGenericNameToggle").checked = savedSkipGeneric === "true";
 
     runSearch();
   </script>
