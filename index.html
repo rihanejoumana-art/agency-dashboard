@@ -14,7 +14,6 @@
       --accent: #6366f1;
       --accent-2: #22d3ee;
       --ok: #10b981;
-      --warn: #f59e0b;
       --border: rgba(255, 255, 255, 0.1);
     }
 
@@ -73,7 +72,7 @@
 
     textarea {
       width: 100%;
-      min-height: 135px;
+      min-height: 130px;
       resize: vertical;
       line-height: 1.45;
       font-size: 0.88rem;
@@ -122,9 +121,9 @@
       align-items: center;
     }
 
-    .api-bar input {
+    .api-bar input[type="password"] {
       flex: 1;
-      min-width: 210px;
+      min-width: 200px;
     }
 
     .pill {
@@ -145,7 +144,7 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -285,7 +284,7 @@
       <div class="pill" id="modeBadge">Starter Mode (Add YouTube API Key for Live Creators)</div>
 
       <div class="search-row">
-        <input id="nicheInput" type="text" value="Budget desk setup" placeholder="Enter specific niche (e.g. budget desk setup, home gym, skincare)" />
+        <input id="nicheInput" type="text" value="Budget desk setup" placeholder="Enter niche (e.g. budget desk setup, home gym, skincare)" />
         <button id="searchBtn">Search YouTube &amp; Refresh</button>
       </div>
     </header>
@@ -293,15 +292,17 @@
     <section class="card">
       <div class="api-bar">
         <input id="ytKeyInput" type="password" placeholder="Paste YouTube Data API v3 Key here" />
+        <label for="minSubsInput" class="sub" style="margin:0;">Min Subs:</label>
+        <input id="minSubsInput" type="number" value="5000" min="0" step="1000" style="width:115px;" />
         <label for="maxSubsInput" class="sub" style="margin:0;">Max Subs:</label>
-        <input id="maxSubsInput" type="number" value="250000" min="1000" step="10000" style="width:125px;" />
-        <label for="commInput" class="sub" style="margin:0;">Commission %:</label>
-        <input id="commInput" type="number" value="20" min="1" max="80" step="1" style="width:75px;" />
+        <input id="maxSubsInput" type="number" value="250000" min="100" step="10000" style="width:125px;" />
+        <label for="commInput" class="sub" style="margin:0;">Cut %:</label>
+        <input id="commInput" type="number" value="20" min="1" max="80" step="1" style="width:70px;" />
         <button id="saveKeysBtn" class="small">Save Settings</button>
         <button id="clearKeysBtn" class="small secondary">Clear Key</button>
       </div>
       <div class="status-msg" id="statusMsg">
-        Use "Email Creators" to invite creators to work together, and "Email Brands (Clients)" to pitch brands for a creator already onboarded.
+        Step 1: Use "Gmail to Creators" to get creators on board. Step 2: Use "Gmail to Brands" to pitch brands for an onboarded client.
       </div>
     </section>
 
@@ -315,46 +316,42 @@
         <div class="val" id="statClients">0</div>
       </div>
       <div class="stat">
-        <div class="label">All Creators</div>
+        <div class="label">Filtered Creators</div>
         <div class="val" id="statCreators">0</div>
       </div>
       <div class="stat">
         <div class="label">Sponsor Brands</div>
         <div class="val" id="statBrands">0</div>
       </div>
-      <div class="stat">
-        <div class="label">Creator Emails</div>
-        <div class="val" id="statCreatorEmails">0</div>
-      </div>
     </section>
 
     <div class="tabs">
-      <button data-tab="emailCreators" class="active">Email Creators</button>
-      <button data-tab="emailBrands">Email Brands (Clients)</button>
-      <button data-tab="creators">Creators</button>
+      <button data-tab="gmailCreators" class="active">Gmail to Creators</button>
+      <button data-tab="gmailBrands">Gmail to Brands</button>
+      <button data-tab="creators">YouTube Creators</button>
       <button data-tab="brands">Sponsor Brands</button>
       <button data-tab="addCreator">+ Add Creator</button>
       <button data-tab="addBrand">+ Add Brand</button>
     </div>
 
-    <!-- SECTION 1: EMAIL CREATORS (ASK IF INTERESTED IN WORKING TOGETHER) -->
-    <section id="tab-emailCreators" class="grid"></section>
+    <!-- TAB 1: GMAIL TO CREATORS (GET THEM ON BOARD FIRST) -->
+    <section id="tab-gmailCreators" class="grid"></section>
 
-    <!-- SECTION 2: EMAIL BRANDS FOR AN ONBOARDED CREATOR CLIENT -->
-    <section id="tab-emailBrands" class="hidden">
+    <!-- TAB 2: GMAIL TO BRANDS (PITCH BRAND FOR AN ONBOARDED CREATOR CLIENT) -->
+    <section id="tab-gmailBrands" class="hidden">
       <div class="card">
-        <h3 style="margin-top:0;">Pitch a Brand for an Onboarded Creator Client</h3>
+        <h3 style="margin-top:0;">Gmail Pitch to Brand (For an Onboarded Creator)</h3>
         <div class="sub" style="margin-bottom:12px;">
-          Pick an onboarded creator from your client list and a brand to pitch them to. Proofread and edit any field before opening Gmail.
+          Select an onboarded creator client and a brand. Recipient is the <strong>brand</strong>, and the email introduces your <strong>creator</strong>. Proofread before opening Gmail.
         </div>
 
         <div class="composer-grid">
           <div>
-            <label class="sub" style="display:block; margin-bottom:4px;">1. Select Onboarded Creator Client</label>
+            <label class="sub" style="display:block; margin-bottom:4px;">1. Onboarded Creator Client</label>
             <select id="clientSelect" style="width:100%;"></select>
           </div>
           <div>
-            <label class="sub" style="display:block; margin-bottom:4px;">2. Select Brand From List</label>
+            <label class="sub" style="display:block; margin-bottom:4px;">2. Brand From Directory</label>
             <select id="brandSelect" style="width:100%;"></select>
           </div>
           <div>
@@ -362,7 +359,7 @@
             <input id="brandPitchName" type="text" style="width:100%;" placeholder="Brand Name" />
           </div>
           <div>
-            <label class="sub" style="display:block; margin-bottom:4px;">Brand Contact Email (Editable)</label>
+            <label class="sub" style="display:block; margin-bottom:4px;">Brand Email — "To" Recipient</label>
             <input id="brandPitchEmail" type="email" style="width:100%;" placeholder="partnerships@brand.com" />
           </div>
         </div>
@@ -373,13 +370,13 @@
         </div>
 
         <div style="margin-bottom:12px;">
-          <label class="sub" style="display:block; margin-bottom:4px;">Email Body (Proofread Before Sending)</label>
+          <label class="sub" style="display:block; margin-bottom:4px;">Email Body to Brand</label>
           <textarea id="brandPitchBody"></textarea>
         </div>
 
         <div class="actions">
-          <button id="openBrandPitchGmailBtn" class="small">Open Brand Pitch in Gmail</button>
-          <button id="copyBrandPitchBtn" class="small secondary">Copy Pitch Text</button>
+          <button id="openBrandPitchGmailBtn" class="small">Open Gmail to Brand</button>
+          <button id="copyBrandPitchBtn" class="small secondary">Copy Text</button>
           <a id="verifyBrandPitchLink" class="btn-link ghost" href="https://www.google.com" target="_blank" rel="noopener">Verify Brand Contact</a>
         </div>
       </div>
@@ -393,13 +390,13 @@
     <section id="tab-addCreator" class="card hidden">
       <h3 style="margin-top:0;">Add a Creator (Onboarded Client or Prospect)</h3>
       <div class="sub" style="margin-bottom:12px;">
-        Check <strong>"Already onboarded as my client"</strong> if you already spoke with them and want them in your <strong>Email Brands (Clients)</strong> dropdown right away.
+        Check <strong>"Already onboarded as my client"</strong> if they agreed to work with you so they appear in <strong>Gmail to Brands</strong>.
       </div>
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
         <input id="newCreatorName" type="text" placeholder="Creator / Channel Name (required)" />
         <input id="newCreatorHandle" type="text" placeholder="Handle (e.g. @creatorhandle)" />
         <input id="newCreatorSubs" type="number" placeholder="Subscribers (e.g. 45000)" />
-        <input id="newCreatorEmail" type="email" placeholder="Creator business email (optional)" />
+        <input id="newCreatorEmail" type="email" placeholder="Creator email (optional)" />
         <input id="newCreatorExcl" type="text" placeholder="Exclusive category to avoid (optional)" />
         <input id="newCreatorChannelId" type="text" placeholder="YouTube Channel ID (optional)" />
       </div>
@@ -428,6 +425,7 @@
 
   <script>
     const STORAGE_KEY_YT = "agency_yt_api_key_v1";
+    const STORAGE_KEY_MIN_SUBS = "agency_min_subs_v1";
     const STORAGE_KEY_MAX_SUBS = "agency_max_subs_v1";
     const STORAGE_KEY_COMM = "agency_comm_pct_v1";
     const STORAGE_KEY_CUSTOM_BRANDS = "agency_custom_brands_v1";
@@ -453,11 +451,11 @@
       { name: "Surfshark", domain: "surfshark.com", email: "affiliates@surfshark.com", category: "VPN & Cybersecurity" }
     ];
 
-    const STARTER_SMALL_CREATORS = [
-      { id: "sample1", title: "Desk & Tech Nook", handle: "@desktechnook", subs: 42000, exclusiveCategory: "", isClient: false },
-      { id: "sample2", title: "Minimal Setup Lab", handle: "@minimalsetuplab", subs: 88500, exclusiveCategory: "", isClient: false },
-      { id: "sample3", title: "Everyday Carry & Gear", handle: "@edcgearhub", subs: 134000, exclusiveCategory: "", isClient: false },
-      { id: "sample4", title: "Home Studio Notes", handle: "@homestudionotes", subs: 61200, exclusiveCategory: "", isClient: false }
+    const STARTER_CREATORS = [
+      { id: "sample1", title: "Minimal Setup Lab", handle: "@minimalsetuplab", subs: 88500, exclusiveCategory: "", isClient: false },
+      { id: "sample2", title: "Everyday Carry & Gear", handle: "@edcgearhub", subs: 134000, exclusiveCategory: "", isClient: false },
+      { id: "sample3", title: "Home Studio Notes", handle: "@homestudionotes", subs: 61200, exclusiveCategory: "", isClient: false },
+      { id: "sample4", title: "Desk & Tech Nook", handle: "@desktechnook", subs: 42000, exclusiveCategory: "", isClient: false }
     ];
 
     let state = {
@@ -470,7 +468,7 @@
     const $ = (id) => document.getElementById(id);
 
     function formatSubs(n) {
-      if (!n) return "N/A";
+      if (!n && n !== 0) return "N/A";
       if (n >= 1000000) return (n / 1000000).toFixed(1) + "M subs";
       if (n >= 1000) return Math.round(n / 1000) + "K subs";
       return n + " subs";
@@ -508,27 +506,19 @@
       );
     }
 
-    function buildCreatorEmails(niche, creators, brands, commPct) {
+    function buildCreatorEmails(niche, creators, commPct) {
       return creators.map((creator, idx) => {
-        const topBrands = brands
-          .filter((b) => !creator.exclusiveCategory || b.category.toLowerCase() !== creator.exclusiveCategory.toLowerCase())
-          .slice(0, 3)
-          .map((b) => b.name)
-          .join(", ");
-
-        const subject = `Working together on ${niche} sponsorships (${creator.title})`;
+        const subject = `Working together on ${niche} brand deals (${creator.title})`;
         const body =
           `Hey ${creator.title},\n\n` +
-          `I've been following your channel (${formatSubs(creator.subs)}) and love your ${niche} content. ` +
-          `I help creators land paid brand sponsorships, handle the outreach, rate negotiation, and deliverables coordination, ` +
-          `and only get paid when a deal closes (${commPct}% commission).\n\n` +
-          `I already have a few brands in mind like ${topBrands || "relevant sponsors in your niche"} that could be a strong fit. ` +
+          `I've been watching your ${niche} videos (${formatSubs(creator.subs)}) and really like your style. ` +
+          `I help creators bring in paid brand sponsorships, handle the outreach and negotiation, and only take a ${commPct}% commission when a deal closes.\n\n` +
           `Would you be open to working together on upcoming sponsorships?\n\n` +
           `Best,\n` +
           `[Your Name]`;
 
         const findContactUrl = `https://www.google.com/search?q=${encodeURIComponent(
-          `${creator.title} ${creator.handle || ""} youtube business email contact`
+          `${creator.title} ${creator.handle || ""} youtube business email`
         )}`;
 
         return {
@@ -543,17 +533,17 @@
     }
 
     function buildBrandPitchDraft(creator, brand, niche) {
-      const cName = creator ? creator.title : "[Onboarded Creator]";
+      const cName = creator ? creator.title : "[Select an Onboarded Creator]";
       const cSubs = creator && creator.subs ? ` (${formatSubs(creator.subs)})` : "";
-      const cHandle = creator && creator.handle ? ` (${creator.handle})` : "";
-      const bName = brand ? brand.name : "[Brand Name]";
+      const cHandle = creator && creator.handle ? ` ${creator.handle}` : "";
+      const bName = brand && brand.name ? brand.name : "there";
       const bCat = brand && brand.category ? brand.category : niche;
 
-      const subject = `Sponsorship Partnership: ${bName} x ${cName}`;
+      const subject = `Sponsorship Partnership: ${brand && brand.name ? brand.name : "Brand"} x ${cName}`;
       const body =
         `Hi ${bName} partnerships team,\n\n` +
-        `I represent ${cName}${cHandle}${cSubs}, a creator in the ${niche} space who is already onboarded and ready for upcoming campaigns. ` +
-        `Their audience aligns closely with ${bCat}.\n\n` +
+        `I'm reaching out on behalf of ${cName}${cHandle}${cSubs}, a creator in the ${niche} space who is already onboarded and ready for upcoming campaigns. ` +
+        `Their audience is a great match for ${bCat}.\n\n` +
         `Would you be open to exploring a sponsored integration or campaign with ${cName}?\n\n` +
         `Best,\n` +
         `[Your Name]`;
@@ -561,7 +551,7 @@
       return { subject, body };
     }
 
-    async function fetchYouTubeCreators(query, apiKey, maxSubs) {
+    async function fetchYouTubeCreators(query, apiKey, minSubs, maxSubs) {
       const searchUrl =
         `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&maxResults=50` +
         `&q=${encodeURIComponent(query)}&key=${encodeURIComponent(apiKey)}`;
@@ -598,11 +588,12 @@
           exclusiveCategory: "",
           isClient: false
         }))
-        .filter((c) => !c.hiddenSubs && c.subs > 0 && c.subs <= maxSubs);
+        .filter((c) => !c.hiddenSubs && c.subs >= minSubs && c.subs <= maxSubs);
     }
 
     function mergeCreators(savedCreators, searchedCreators) {
       const map = new Map();
+      // Keep onboarded clients even if outside search sub range; filter searched creators by min/max
       for (const c of savedCreators) {
         const key = `${(c.id || "").toLowerCase()}|${(c.handle || "").toLowerCase()}|${c.title.toLowerCase()}`;
         map.set(key, c);
@@ -624,7 +615,7 @@
       const prevClientId = clientSelect.value;
       clientSelect.innerHTML = onboardedClients.length
         ? onboardedClients.map((c) => `<option value="${c.id}">${c.title} (${formatSubs(c.subs)})</option>`).join("")
-        : `<option value="">No onboarded clients yet — add one or click Mark as Client</option>`;
+        : `<option value="">No onboarded clients yet — add one or click Mark Client</option>`;
 
       if (prevClientId && onboardedClients.some((c) => c.id === prevClientId)) {
         clientSelect.value = prevClientId;
@@ -669,7 +660,7 @@
             <span class="badge">${b.category}</span>
           </div>
           <div class="actions">
-            <button class="small" onclick="selectBrandForPitch(${idx})">Use This Brand</button>
+            <button class="small" onclick="selectBrandForPitch(${idx})">Use Brand</button>
             <a class="btn-link ghost" href="https://www.google.com/search?q=${encodeURIComponent(b.name + " sponsorships contact")}" target="_blank" rel="noopener">Verify</a>
           </div>
         </div>
@@ -685,51 +676,50 @@
     function render() {
       const commPct = Math.max(1, Number($("commInput").value) || 20);
       const onboardedCount = state.creators.filter((c) => Boolean(c.isClient)).length;
-      state.creatorEmails = buildCreatorEmails(state.niche, state.creators, state.brands, commPct);
+      state.creatorEmails = buildCreatorEmails(state.niche, state.creators, commPct);
 
       $("statNiche").textContent = state.niche;
       $("statClients").textContent = onboardedCount;
       $("statCreators").textContent = state.creators.length;
       $("statBrands").textContent = state.brands.length;
-      $("statCreatorEmails").textContent = state.creatorEmails.length;
       $("subtitle").textContent = `Niche: ${state.niche} · ${onboardedCount} Clients · ${state.creators.length} Creators · ${state.brands.length} Brands`;
 
       const hasKey = Boolean($("ytKeyInput").value.trim());
       $("modeBadge").textContent = hasKey ? "Live YouTube Data API v3 Active" : "Starter Mode (Add YouTube API Key for Live Creators)";
       $("modeBadge").className = hasKey ? "pill live" : "pill";
 
-      // Section 1: Email Creators
-      $("tab-emailCreators").innerHTML = state.creatorEmails.map((item, idx) => `
+      // TAB 1: Gmail to Creators
+      $("tab-gmailCreators").innerHTML = state.creatorEmails.map((item, idx) => `
         <div class="item">
           <div class="item-top">
             <div>
               <div class="title">${item.creator.title}</div>
               <div class="handle">${item.creator.handle || "Creator"} · ${formatSubs(item.creator.subs)}</div>
             </div>
-            <span class="badge ${item.creator.isClient ? "client" : ""}">${item.creator.isClient ? "Onboarded Client" : "Creator"}</span>
+            <span class="badge ${item.creator.isClient ? "client" : ""}">${item.creator.isClient ? "Client" : "Creator"}</span>
           </div>
           <input type="email" id="cemail-to-${idx}" value="${item.toEmail}" placeholder="Creator email (check YouTube About tab if blank)" />
           <input type="text" id="cemail-sub-${idx}" value="${item.subject.replace(/"/g, "&quot;")}" placeholder="Subject line" />
           <textarea id="cemail-body-${idx}">${item.body}</textarea>
           <div class="actions">
-            <button class="small" onclick="openEditedCreatorGmail(${idx})">Open in Gmail</button>
+            <button class="small" onclick="openEditedCreatorGmail(${idx})">Open Gmail to Creator</button>
             <button class="small secondary" onclick="copyCreatorEmail(${idx})">Copy Text</button>
             <a class="btn-link ghost" href="${item.findContactUrl}" target="_blank" rel="noopener">Find Email</a>
           </div>
         </div>
-      `).join("") || `<div class="card">No creators yet. Add one under "+ Add Creator".</div>`;
+      `).join("") || `<div class="card">No creators in this subscriber range. Lower Min Subs or raise Max Subs and click Search.</div>`;
 
-      // Creators list (with toggle for Onboarded Client)
+      // YouTube Creators tab
       $("tab-creators").innerHTML = state.creators.map((c, idx) => {
-        const channelLink = c.id && !c.id.startsWith("client_") && !c.id.startsWith("sample")
-          ? `<a class="btn-link ghost" href="https://www.youtube.com/channel/${c.id}" target="_blank" rel="noopener">YouTube</a>`
+        const channelLink = c.id && !c.id.startsWith("creator_") && !c.id.startsWith("sample")
+          ? `<a class="btn-link ghost" href="https://www.youtube.com/channel/${c.id}" target="_blank" rel="noopener">Open Channel</a>`
           : "";
         return `
           <div class="item">
             <div class="item-top">
               <div>
                 <div class="title">${c.title}</div>
-                <div class="handle">${c.handle || "Creator"}${c.exclusiveCategory ? " · Avoid: " + c.exclusiveCategory : ""}</div>
+                <div class="handle">${c.handle || "YouTube Channel"}</div>
               </div>
               <span class="badge ${c.isClient ? "client" : ""}">${c.isClient ? "Client · " : ""}${formatSubs(c.subs)}</span>
             </div>
@@ -742,9 +732,9 @@
             </div>
           </div>
         `;
-      }).join("");
+      }).join("") || `<div class="card">No creators matched Min/Max subs for this search.</div>`;
 
-      // Brands list
+      // Sponsor Brands tab
       $("tab-brands").innerHTML = state.brands.map((b, idx) => `
         <div class="item">
           <div class="item-top">
@@ -755,7 +745,7 @@
             <span class="badge">${b.category}</span>
           </div>
           <div class="actions">
-            <button class="small" onclick="pitchBrandFromTab(${idx})">Pitch For Client</button>
+            <button class="small" onclick="pitchBrandFromTab(${idx})">Gmail to Brand</button>
             <a class="btn-link ghost" href="https://${b.domain}" target="_blank" rel="noopener">Visit Site</a>
           </div>
         </div>
@@ -800,11 +790,11 @@
       const sub = $(`cemail-sub-${idx}`).value;
       const body = $(`cemail-body-${idx}`).value;
       navigator.clipboard?.writeText(`Subject: ${sub}\n\n${body}`);
-      $("statusMsg").textContent = "Copied proofread creator email to clipboard.";
+      $("statusMsg").textContent = "Copied creator email to clipboard.";
     };
 
     window.jumpToCreatorEmail = function (idx) {
-      document.querySelector('[data-tab="emailCreators"]').click();
+      document.querySelector('[data-tab="gmailCreators"]').click();
       setTimeout(() => {
         $(`cemail-body-${idx}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 60);
@@ -812,36 +802,37 @@
 
     window.pitchBrandFromTab = function (brandIdx) {
       $("brandSelect").value = String(brandIdx);
-      document.querySelector('[data-tab="emailBrands"]').click();
+      document.querySelector('[data-tab="gmailBrands"]').click();
       populateBrandPitchComposer(false);
     };
 
     async function runSearch() {
       const niche = $("nicheInput").value.trim() || "Budget desk setup";
       const apiKey = $("ytKeyInput").value.trim();
-      const maxSubs = Math.max(1000, Number($("maxSubsInput").value) || 250000);
+      let minSubs = Math.max(0, Number($("minSubsInput").value) || 0);
+      let maxSubs = Math.max(minSubs, Number($("maxSubsInput").value) || 250000);
       const savedCreators = getSavedCreators();
 
       state.niche = niche;
       state.brands = getAllBrands();
 
       if (!apiKey) {
-        const sample = STARTER_SMALL_CREATORS.filter((c) => c.subs <= maxSubs);
+        const sample = STARTER_CREATORS.filter((c) => c.subs >= minSubs && c.subs <= maxSubs);
         state.creators = mergeCreators(savedCreators, sample);
-        $("statusMsg").textContent = `Showing ${savedCreators.length} saved creator(s) + sample creators. Add a YouTube API key to pull up to 50 live channels.`;
+        $("statusMsg").textContent = `Showing creators between ${minSubs.toLocaleString()} and ${maxSubs.toLocaleString()} subs. Paste YouTube API key for live search.`;
         render();
         return;
       }
 
-      $("statusMsg").textContent = `Searching YouTube (up to 50 channels) for "${niche}"...`;
+      $("statusMsg").textContent = `Searching YouTube (up to 50 channels) for "${niche}" (${minSubs.toLocaleString()}–${maxSubs.toLocaleString()} subs)...`;
       try {
-        const liveCreators = await fetchYouTubeCreators(niche, apiKey, maxSubs);
+        const liveCreators = await fetchYouTubeCreators(niche, apiKey, minSubs, maxSubs);
         state.creators = mergeCreators(savedCreators, liveCreators);
-        $("statusMsg").textContent = `Loaded ${state.creators.length} creators and ${state.brands.length} brands.`;
+        $("statusMsg").textContent = `Found ${liveCreators.length} live creators (${minSubs.toLocaleString()}–${maxSubs.toLocaleString()} subs) + ${savedCreators.length} saved creator(s).`;
       } catch (err) {
-        const sample = STARTER_SMALL_CREATORS.filter((c) => c.subs <= maxSubs);
+        const sample = STARTER_CREATORS.filter((c) => c.subs >= minSubs && c.subs <= maxSubs);
         state.creators = mergeCreators(savedCreators, sample);
-        $("statusMsg").textContent = `YouTube API note (${err.message}). Kept your saved creators and sample creators.`;
+        $("statusMsg").textContent = `YouTube API note (${err.message}). Showing saved/sample creators in range.`;
       }
       render();
     }
@@ -853,7 +844,7 @@
       const selectedClient = onboardedClients.find((c) => c.id === $("clientSelect").value) || null;
       const draft = buildBrandPitchDraft(
         selectedClient,
-        { name: $("brandPitchName").value.trim() || "[Brand Name]", category: state.niche },
+        { name: $("brandPitchName").value.trim() || "", category: state.niche },
         state.niche
       );
       $("brandPitchSubject").value = draft.subject;
@@ -874,12 +865,13 @@
       const sub = $("brandPitchSubject").value;
       const body = $("brandPitchBody").value;
       navigator.clipboard?.writeText(`Subject: ${sub}\n\n${body}`);
-      $("statusMsg").textContent = "Copied proofread brand pitch to clipboard.";
+      $("statusMsg").textContent = "Copied brand pitch to clipboard.";
     });
 
     $("saveKeysBtn").addEventListener("click", () => {
       localStorage.setItem(STORAGE_KEY_YT, $("ytKeyInput").value.trim());
-      localStorage.setItem(STORAGE_KEY_MAX_SUBS, String(Number($("maxSubsInput").value) || 250000));
+      localStorage.setItem(STORAGE_KEY_MIN_SUBS, String(Math.max(0, Number($("minSubsInput").value) || 0)));
+      localStorage.setItem(STORAGE_KEY_MAX_SUBS, String(Math.max(0, Number($("maxSubsInput").value) || 250000)));
       localStorage.setItem(STORAGE_KEY_COMM, String(Number($("commInput").value) || 20));
       runSearch();
     });
@@ -930,9 +922,9 @@
 
       runSearch();
       $("statusMsg").textContent = isClient
-        ? `Added "${title}" as an onboarded client. Open "Email Brands (Clients)" to pitch brands for them.`
-        : `Added "${title}". Open "Email Creators" to send an outreach email.`;
-      document.querySelector(`[data-tab="${isClient ? "emailBrands" : "emailCreators"}"]`).click();
+        ? `Added "${title}" as an onboarded client. Open "Gmail to Brands" to pitch brands for them.`
+        : `Added "${title}". Open "Gmail to Creators" to get them on board.`;
+      document.querySelector(`[data-tab="${isClient ? "gmailBrands" : "gmailCreators"}"]`).click();
     });
 
     $("addBrandBtn").addEventListener("click", () => {
@@ -963,18 +955,20 @@
         document.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const target = btn.dataset.tab;
-        ["emailCreators", "emailBrands", "creators", "brands", "addCreator", "addBrand"].forEach((t) => {
+        ["gmailCreators", "gmailBrands", "creators", "brands", "addCreator", "addBrand"].forEach((t) => {
           $("tab-" + t).classList.toggle("hidden", t !== target);
         });
-        if (target === "emailBrands") {
+        if (target === "gmailBrands") {
           populateBrandPitchComposer(true);
         }
       });
     });
 
     $("ytKeyInput").value = localStorage.getItem(STORAGE_KEY_YT) || "";
-    const savedSubs = localStorage.getItem(STORAGE_KEY_MAX_SUBS);
-    if (savedSubs) $("maxSubsInput").value = savedSubs;
+    const savedMinSubs = localStorage.getItem(STORAGE_KEY_MIN_SUBS);
+    if (savedMinSubs) $("minSubsInput").value = savedMinSubs;
+    const savedMaxSubs = localStorage.getItem(STORAGE_KEY_MAX_SUBS);
+    if (savedMaxSubs) $("maxSubsInput").value = savedMaxSubs;
     const savedComm = localStorage.getItem(STORAGE_KEY_COMM);
     if (savedComm) $("commInput").value = savedComm;
 
