@@ -222,7 +222,8 @@
           <div id="creator-tier-bar" class="hidden mt-3.5 pt-3.5 border-t border-slate-100 space-y-3">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">Subscriber Presets:</span>
-              <button type="button" data-tier="sweet" onclick="setSubTierFilter('sweet')" class="tier-btn px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white border border-indigo-600 transition">50K–150K Sweet Spot</button>
+              <button type="button" data-tier="broad" onclick="setSubTierFilter('broad')" class="tier-btn px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white border border-indigo-600 transition">10K–500K Broad</button>
+              <button type="button" data-tier="sweet" onclick="setSubTierFilter('sweet')" class="tier-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition">50K–150K Sweet Spot</button>
               <button type="button" data-tier="rising" onclick="setSubTierFilter('rising')" class="tier-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition">10K–50K Rising</button>
               <button type="button" data-tier="mid" onclick="setSubTierFilter('mid')" class="tier-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition">150K–500K Mid-Tier</button>
               <button type="button" data-tier="all" onclick="setSubTierFilter('all')" class="tier-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition">All Sizes</button>
@@ -231,30 +232,36 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div>
                 <label for="min-subs-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Min Subscribers</label>
-                <input id="min-subs-input" type="number" min="0" step="1000" value="50000" placeholder="e.g. 50000" oninput="handleCustomMetricRangeChange()" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500" />
+                <input id="min-subs-input" type="number" min="0" step="1000" value="10000" placeholder="e.g. 10000" oninput="handleCustomMetricRangeChange()" onkeydown="handleMetricInputKeydown(event)" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500" />
               </div>
               <div>
                 <label for="max-subs-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Max Subscribers</label>
-                <input id="max-subs-input" type="number" min="0" step="1000" value="150000" placeholder="e.g. 150000" oninput="handleCustomMetricRangeChange()" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500" />
+                <input id="max-subs-input" type="number" min="0" step="1000" value="500000" placeholder="e.g. 500000" oninput="handleCustomMetricRangeChange()" onkeydown="handleMetricInputKeydown(event)" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500" />
               </div>
               <div>
                 <label for="min-avg-views-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Min Avg Views</label>
-                <input id="min-avg-views-input" type="number" min="0" step="500" placeholder="Any min" oninput="handleCustomMetricRangeChange()" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500" />
+                <input id="min-avg-views-input" type="number" min="0" step="500" placeholder="Any min" oninput="handleCustomMetricRangeChange()" onkeydown="handleMetricInputKeydown(event)" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500" />
               </div>
               <div>
                 <label for="max-avg-views-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Max Avg Views</label>
-                <input id="max-avg-views-input" type="number" min="0" step="500" placeholder="Any max" oninput="handleCustomMetricRangeChange()" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500" />
+                <input id="max-avg-views-input" type="number" min="0" step="500" placeholder="Any max" oninput="handleCustomMetricRangeChange()" onkeydown="handleMetricInputKeydown(event)" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500" />
               </div>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- API Diagnostics & Filter Transparency Banner -->
+      <div id="api-diagnostic-banner" class="hidden rounded-2xl p-4 border text-xs"></div>
+
       <!-- Results Toolbar -->
       <div id="results-toolbar" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <h3 id="results-title" class="text-sm font-bold text-slate-900">Results</h3>
           <span id="results-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">0</span>
+          <button id="load-more-creators-btn" type="button" onclick="loadMoreCreatorsPage()" class="hidden px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white shadow-2xs transition">
+            + Load More Creators (+50 Videos)
+          </button>
         </div>
         <div id="live-yt-status" class="text-xs text-slate-500"></div>
       </div>
@@ -1670,12 +1677,16 @@
       tracker: [],
       trackerFilter: "All",
       ytApiKey: "",
-      subTier: "sweet",
-      minSubs: 50000,
-      maxSubs: 150000,
+      subTier: "broad",
+      minSubs: 10000,
+      maxSubs: 500000,
       minAvgViews: null,
       maxAvgViews: null,
       activeNiche: null,
+      rawFetchedCreators: [],
+      lastCreatorQuery: "",
+      nextPageToken: null,
+      isFetchingMore: false,
       currentResults: [],
       currentPage: 1,
       pageSize: 36,
@@ -1943,6 +1954,8 @@
       renderNichePills();
       document.getElementById("results-toolbar").classList.add("hidden");
       document.getElementById("pagination-bar").classList.add("hidden");
+      document.getElementById("api-diagnostic-banner").classList.add("hidden");
+      document.getElementById("load-more-creators-btn").classList.add("hidden");
       document.getElementById("empty-state-box").classList.remove("hidden");
       document.getElementById("results-grid").innerHTML = "";
     }
@@ -1992,6 +2005,9 @@
 
     function resetSearch() {
       state.activeNiche = null;
+      state.rawFetchedCreators = [];
+      state.lastCreatorQuery = "";
+      state.nextPageToken = null;
       state.currentResults = [];
       state.currentPage = 1;
       const input = document.getElementById("main-search-input");
@@ -2000,8 +2016,420 @@
       renderNichePills();
       document.getElementById("results-toolbar").classList.add("hidden");
       document.getElementById("pagination-bar").classList.add("hidden");
+      document.getElementById("api-diagnostic-banner").classList.add("hidden");
+      document.getElementById("load-more-creators-btn").classList.add("hidden");
       document.getElementById("empty-state-box").classList.remove("hidden");
       document.getElementById("results-grid").innerHTML = "";
+    }
+
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      const query = document.getElementById("main-search-input").value.trim();
+      if (!query) {
+        showToast("Enter a niche or keyword first, or select a niche pill.");
+        return;
+      }
+      state.activeNiche = null;
+      renderNichePills();
+      document.getElementById("clear-search-btn").classList.remove("hidden");
+      runDiscoverySearch(query, false);
+    }
+
+    function setSubTierFilter(tier) {
+      state.subTier = tier;
+      const minSubsEl = document.getElementById("min-subs-input");
+      const maxSubsEl = document.getElementById("max-subs-input");
+
+      if (tier === "broad") {
+        state.minSubs = 10000;
+        state.maxSubs = 500000;
+        if (minSubsEl) minSubsEl.value = "10000";
+        if (maxSubsEl) maxSubsEl.value = "500000";
+      } else if (tier === "sweet") {
+        state.minSubs = 50000;
+        state.maxSubs = 150000;
+        if (minSubsEl) minSubsEl.value = "50000";
+        if (maxSubsEl) maxSubsEl.value = "150000";
+      } else if (tier === "rising") {
+        state.minSubs = 10000;
+        state.maxSubs = 49999;
+        if (minSubsEl) minSubsEl.value = "10000";
+        if (maxSubsEl) maxSubsEl.value = "49999";
+      } else if (tier === "mid") {
+        state.minSubs = 150001;
+        state.maxSubs = 500000;
+        if (minSubsEl) minSubsEl.value = "150001";
+        if (maxSubsEl) maxSubsEl.value = "500000";
+      } else if (tier === "all") {
+        state.minSubs = null;
+        state.maxSubs = null;
+        if (minSubsEl) minSubsEl.value = "";
+        if (maxSubsEl) maxSubsEl.value = "";
+      }
+
+      document.querySelectorAll(".tier-btn").forEach(btn => {
+        const active = btn.getAttribute("data-tier") === tier;
+        btn.className = active
+          ? "tier-btn px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white border border-indigo-600 transition"
+          : "tier-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition";
+      });
+
+      if (state.discoveryMode === "creators" && state.rawFetchedCreators.length > 0) {
+        applyCreatorFiltersAndRender(state.lastCreatorQuery || document.getElementById("main-search-input").value.trim());
+      } else {
+        const currentQuery = document.getElementById("main-search-input").value.trim();
+        if (state.discoveryMode === "creators" && currentQuery) {
+          runDiscoverySearch(currentQuery, Boolean(state.activeNiche));
+        }
+      }
+    }
+
+    function parseOptionalNumber(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return null;
+      const raw = String(el.value || "").trim();
+      if (raw === "") return null;
+      const num = Number(raw);
+      return Number.isFinite(num) && num >= 0 ? num : null;
+    }
+
+    function syncMetricRangeFromInputs() {
+      state.minSubs = parseOptionalNumber("min-subs-input");
+      state.maxSubs = parseOptionalNumber("max-subs-input");
+      state.minAvgViews = parseOptionalNumber("min-avg-views-input");
+      state.maxAvgViews = parseOptionalNumber("max-avg-views-input");
+    }
+
+    function handleMetricInputKeydown(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const query = document.getElementById("main-search-input").value.trim();
+        if (state.rawFetchedCreators.length > 0) {
+          applyCreatorFiltersAndRender(state.lastCreatorQuery || query);
+        } else if (query) {
+          runDiscoverySearch(query, Boolean(state.activeNiche));
+        }
+      }
+    }
+
+    let metricRangeDebounceTimer = null;
+    function handleCustomMetricRangeChange() {
+      syncMetricRangeFromInputs();
+      state.subTier = "custom";
+      document.querySelectorAll(".tier-btn").forEach(btn => {
+        btn.className = "tier-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition";
+      });
+
+      if (state.discoveryMode === "creators" && state.rawFetchedCreators.length > 0) {
+        clearTimeout(metricRangeDebounceTimer);
+        metricRangeDebounceTimer = setTimeout(() => {
+          applyCreatorFiltersAndRender(state.lastCreatorQuery || document.getElementById("main-search-input").value.trim());
+        }, 150);
+      }
+    }
+
+    function matchesCreatorMetrics(creator) {
+      syncMetricRangeFromInputs();
+      const subs = Number(creator.subsRaw ?? 0);
+      const avgViews = Number(creator.avgViewsRaw ?? Number(String(creator.avgViews || "0").replace(/,/g, "")) ?? 0);
+
+      if (state.minSubs !== null && subs < state.minSubs) return false;
+      if (state.maxSubs !== null && subs > state.maxSubs) return false;
+      if (state.minAvgViews !== null && avgViews < state.minAvgViews) return false;
+      if (state.maxAvgViews !== null && avgViews > state.maxAvgViews) return false;
+      return true;
+    }
+
+    function showApiDiagnosticBanner(type, htmlContent) {
+      const banner = document.getElementById("api-diagnostic-banner");
+      if (!banner) return;
+      banner.classList.remove("hidden");
+      if (type === "error") {
+        banner.className = "rounded-2xl p-4 border border-rose-200 bg-rose-50 text-rose-900 text-xs leading-relaxed";
+      } else if (type === "info") {
+        banner.className = "rounded-2xl p-3.5 border border-indigo-200 bg-indigo-50/80 text-indigo-950 text-xs leading-relaxed";
+      } else {
+        banner.className = "rounded-2xl p-3.5 border border-emerald-200 bg-emerald-50/80 text-emerald-950 text-xs leading-relaxed";
+      }
+      banner.innerHTML = htmlContent;
+    }
+
+    function formatRangeSummary() {
+      const minS = state.minSubs !== null ? state.minSubs.toLocaleString() : "0";
+      const maxS = state.maxSubs !== null ? state.maxSubs.toLocaleString() : "Any";
+      let text = `${minS}–${maxS} subs`;
+      if (state.minAvgViews !== null || state.maxAvgViews !== null) {
+        const minV = state.minAvgViews !== null ? state.minAvgViews.toLocaleString() : "0";
+        const maxV = state.maxAvgViews !== null ? state.maxAvgViews.toLocaleString() : "Any";
+        text += ` & ${minV}–${maxV} avg views`;
+      }
+      return text;
+    }
+
+    function applyCreatorFiltersAndRender(queryLabel) {
+      const totalHarvested = state.rawFetchedCreators.length;
+      const filtered = state.rawFetchedCreators.filter(matchesCreatorMetrics);
+      state.currentResults = filtered;
+      state.currentPage = 1;
+
+      document.getElementById("results-title").textContent = `Creators for "${queryLabel}"`;
+      document.getElementById("results-count-badge").textContent = filtered.length.toLocaleString();
+
+      const loadMoreBtn = document.getElementById("load-more-creators-btn");
+      if (state.ytApiKey && state.nextPageToken) {
+        loadMoreBtn.classList.remove("hidden");
+      } else {
+        loadMoreBtn.classList.add("hidden");
+      }
+
+      if (state.ytApiKey && totalHarvested > 0) {
+        const hiddenCount = totalHarvested - filtered.length;
+        const allSizesLink = hiddenCount > 0
+          ? ` <button type="button" onclick="setSubTierFilter('all')" class="underline font-bold text-indigo-700 hover:text-indigo-900 ml-1">Click "All Sizes" to show all ${totalHarvested}</button>`
+          : "";
+        showApiDiagnosticBanner(
+          "info",
+          `<strong>YouTube API Harvest:</strong> Found <strong>${totalHarvested} unique creators</strong> from niche videos (showing <strong>${filtered.length}</strong> matching your <strong>${escapeHtml(formatRangeSummary())}</strong> filter).${allSizesLink}`
+        );
+      }
+
+      renderResults();
+    }
+
+    async function runDiscoverySearch(query, exactNichePill) {
+      const q = query.toLowerCase();
+      state.currentPage = 1;
+      document.getElementById("empty-state-box").classList.add("hidden");
+      document.getElementById("results-toolbar").classList.remove("hidden");
+      document.getElementById("api-diagnostic-banner").classList.add("hidden");
+      document.getElementById("load-more-creators-btn").classList.add("hidden");
+
+      if (state.discoveryMode === "brands") {
+        const matches = BRAND_DIRECTORY.filter(b => {
+          if (exactNichePill && b.niche.toLowerCase() === q) return true;
+          return (
+            b.name.toLowerCase().includes(q) ||
+            b.niche.toLowerCase().includes(q) ||
+            b.domain.toLowerCase().includes(q) ||
+            b.angle.toLowerCase().includes(q)
+          );
+        }).map(b => ({
+          ...b,
+          type: "brand",
+          source: "1,001 Sponsor Directory"
+        }));
+
+        state.currentResults = matches;
+        document.getElementById("results-title").textContent = `Sponsors for "${query}"`;
+        document.getElementById("results-count-badge").textContent = state.currentResults.length.toLocaleString();
+        renderResults();
+
+        if (state.ytApiKey) {
+          document.getElementById("live-yt-status").innerHTML = `<span class="text-indigo-600 font-medium">Scanning live YouTube sponsored videos for "${escapeHtml(query)}"...</span>`;
+          try {
+            const liveSponsors = await searchLiveSponsorsViaYouTube(query);
+            if (liveSponsors.length > 0) {
+              const seen = new Set(state.currentResults.map(r => r.name.toLowerCase()));
+              const fresh = liveSponsors.filter(s => !seen.has(s.name.toLowerCase()));
+              state.currentResults = [...fresh, ...state.currentResults];
+              document.getElementById("results-count-badge").textContent = state.currentResults.length.toLocaleString();
+              document.getElementById("live-yt-status").innerHTML = `<span class="text-emerald-700 font-semibold">+${fresh.length} live YouTube sponsor matches added</span>`;
+              renderResults();
+            } else {
+              document.getElementById("live-yt-status").textContent = "Live YouTube scan complete";
+            }
+          } catch (err) {
+            document.getElementById("live-yt-status").innerHTML = `<span class="text-rose-700 font-semibold">YouTube API error</span>`;
+            showApiDiagnosticBanner("error", buildFriendlyApiErrorHtml(err));
+          }
+        } else {
+          document.getElementById("live-yt-status").innerHTML = `<button type="button" onclick="toggleApiDrawer()" class="text-indigo-600 font-semibold hover:underline">Add YouTube API key for live sponsor video scraping</button>`;
+        }
+      } else {
+        state.lastCreatorQuery = query;
+        state.nextPageToken = null;
+        syncMetricRangeFromInputs();
+
+        if (state.ytApiKey) {
+          state.rawFetchedCreators = [];
+          document.getElementById("live-yt-status").innerHTML = `<span class="text-indigo-600 font-medium">Harvesting up to 100 niche videos (2 pages) &amp; fetching channel stats...</span>`;
+          try {
+            const harvest = await harvestCreatorsMultiPage(query, null, 2);
+            state.rawFetchedCreators = harvest.creators;
+            state.nextPageToken = harvest.nextPageToken;
+            document.getElementById("live-yt-status").innerHTML = `<span class="text-emerald-700 font-semibold">Live YouTube API connected (${harvest.creators.length} unique creators harvested)</span>`;
+            applyCreatorFiltersAndRender(query);
+          } catch (err) {
+            state.rawFetchedCreators = [];
+            state.currentResults = [];
+            document.getElementById("results-count-badge").textContent = "0";
+            document.getElementById("live-yt-status").innerHTML = `<span class="text-rose-700 font-semibold">YouTube API Error — see fix instructions above</span>`;
+            showApiDiagnosticBanner("error", buildFriendlyApiErrorHtml(err));
+            renderResults();
+          }
+        } else {
+          state.rawFetchedCreators = [...STARTER_CREATORS];
+          const filtered = state.rawFetchedCreators.filter(c => {
+            const textMatch =
+              c.niche.toLowerCase().includes(q) ||
+              c.displayTitle.toLowerCase().includes(q) ||
+              c.sampleVideo.toLowerCase().includes(q) ||
+              q.split(/\s+/).some(part => part.length > 3 && (c.niche.toLowerCase().includes(part) || c.sampleVideo.toLowerCase().includes(part)));
+            return textMatch && matchesCreatorMetrics(c);
+          });
+          state.currentResults = filtered.length > 0 ? filtered : state.rawFetchedCreators.filter(matchesCreatorMetrics);
+          document.getElementById("results-title").textContent = `Starter Creators for "${query}"`;
+          document.getElementById("results-count-badge").textContent = state.currentResults.length.toLocaleString();
+          document.getElementById("live-yt-status").innerHTML = `<button type="button" onclick="toggleApiDrawer()" class="text-indigo-600 font-semibold hover:underline">Showing starter creators — add YouTube API key for 40–80+ live niche creators</button>`;
+          renderResults();
+        }
+      }
+    }
+
+    async function loadMoreCreatorsPage() {
+      if (!state.ytApiKey || !state.nextPageToken || state.isFetchingMore) return;
+      state.isFetchingMore = true;
+      const btn = document.getElementById("load-more-creators-btn");
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Loading +50 Videos...";
+
+      try {
+        const harvest = await harvestCreatorsMultiPage(state.lastCreatorQuery, state.nextPageToken, 1);
+        const existingIds = new Set(state.rawFetchedCreators.map(c => c.channelId));
+        const newUnique = harvest.creators.filter(c => !existingIds.has(c.channelId));
+        state.rawFetchedCreators = [...state.rawFetchedCreators, ...newUnique];
+        state.nextPageToken = harvest.nextPageToken;
+        applyCreatorFiltersAndRender(state.lastCreatorQuery);
+        showToast(`Loaded +${newUnique.length} new unique creators from YouTube API.`);
+      } catch (err) {
+        showApiDiagnosticBanner("error", buildFriendlyApiErrorHtml(err));
+      } finally {
+        state.isFetchingMore = false;
+        btn.disabled = false;
+        btn.textContent = prevText;
+      }
+    }
+
+    // =========================================================================
+    // 7. YOUTUBE DATA API V3 (MULTI-PAGE VIDEO-TO-CHANNEL & ERROR DIAGNOSTICS)
+    // =========================================================================
+    function buildFriendlyApiErrorHtml(err) {
+      const rawMsg = escapeHtml(err?.message || "Unknown YouTube Data API error");
+      let tip = "Double-check that your key starts with <code>AIza</code> and has no extra spaces.";
+      const lower = String(err?.message || "").toLowerCase();
+
+      if (lower.includes("quota")) {
+        tip = "Google resets free YouTube Data API v3 daily quota (10,000 units) at midnight Pacific Time (8:00 AM UK time). Each search uses 101–202 units.";
+      } else if (lower.includes("not been used") || lower.includes("disabled") || lower.includes("accessnotconfigured")) {
+        tip = "Open <strong>Google Cloud Console &rarr; APIs &amp; Services &rarr; Library</strong>, search for <strong>YouTube Data API v3</strong>, and click <strong>Enable</strong>.";
+      } else if (lower.includes("referrer") || lower.includes("blocked")) {
+        tip = "In Google Cloud Console &rarr; Credentials &rarr; your API key, add <code>https://rihanejoumana-art.github.io/*</code> to HTTP referrers (or temporarily set Application Restrictions to None).";
+      } else if (lower.includes("key not valid") || lower.includes("keyinvalid")) {
+        tip = "The pasted API key was rejected by Google. Click <strong>YouTube API Key</strong> in the top bar and paste a valid key from Google Cloud Console.";
+      }
+
+      return `
+        <div class="font-bold text-rose-950 mb-1">YouTube Data API v3 Error: ${rawMsg}</div>
+        <div><strong>Quick Fix:</strong> ${tip}</div>
+      `;
+    }
+
+    async function harvestCreatorsMultiPage(topicQuery, startPageToken = null, maxPages = 2) {
+      const sampleVideoByChannel = {};
+      let pageToken = startPageToken;
+
+      for (let page = 0; page < maxPages; page++) {
+        const searchUrl = new URL("https://www.googleapis.com/youtube/v3/search");
+        searchUrl.searchParams.set("part", "snippet");
+        searchUrl.searchParams.set("q", topicQuery);
+        searchUrl.searchParams.set("type", "video");
+        searchUrl.searchParams.set("relevanceLanguage", "en");
+        searchUrl.searchParams.set("maxResults", "50");
+        searchUrl.searchParams.set("order", "relevance");
+        searchUrl.searchParams.set("key", state.ytApiKey);
+        if (pageToken) {
+          searchUrl.searchParams.set("pageToken", pageToken);
+        }
+
+        const searchRes = await fetch(searchUrl);
+        const searchData = await searchRes.json();
+        if (!searchRes.ok) {
+          throw new Error(searchData.error?.message || `HTTP ${searchRes.status} from YouTube search`);
+        }
+
+        for (const item of searchData.items || []) {
+          const chId = item.snippet?.channelId;
+          if (chId && !sampleVideoByChannel[chId]) {
+            sampleVideoByChannel[chId] = item.snippet?.title || "";
+          }
+        }
+
+        pageToken = searchData.nextPageToken || null;
+        if (!pageToken) break;
+      }
+
+      const uniqueChannelIds = Object.keys(sampleVideoByChannel);
+      if (uniqueChannelIds.length === 0) {
+        return { creators: [], nextPageToken: pageToken };
+      }
+
+      // Batch channels.list in chunks of 50 (only 1 quota unit per 50 channels)
+      const allChannelItems = [];
+      for (let i = 0; i < uniqueChannelIds.length; i += 50) {
+        const chunk = uniqueChannelIds.slice(i, i + 50);
+        const channelsUrl = new URL("https://www.googleapis.com/youtube/v3/channels");
+        channelsUrl.searchParams.set("part", "snippet,statistics");
+        channelsUrl.searchParams.set("id", chunk.join(","));
+        channelsUrl.searchParams.set("key", state.ytApiKey);
+
+        const chRes = await fetch(channelsUrl);
+        const chData = await chRes.json();
+        if (!chRes.ok) {
+          throw new Error(chData.error?.message || `HTTP ${chRes.status} from YouTube channels`);
+        }
+        allChannelItems.push(...(chData.items || []));
+      }
+
+      const emailPattern = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+
+      const creators = allChannelItems.map(ch => {
+        const subsRaw = Number(ch.statistics?.subscriberCount || 0);
+        const viewsRaw = Number(ch.statistics?.viewCount || 0);
+        const videosRaw = Math.max(Number(ch.statistics?.videoCount || 1), 1);
+        const avgViewsRaw = Math.round(viewsRaw / videosRaw);
+        const desc = ch.snippet?.description || "";
+        const foundEmails = desc.match(emailPattern) || [];
+        const handle = ch.snippet?.customUrl || "";
+        const title = ch.snippet?.title || "YouTube Creator";
+
+        return {
+          type: "creator",
+          channelId: ch.id,
+          name: handle ? `${title} (${handle})` : title,
+          handle: handle || title,
+          displayTitle: title,
+          url: `https://www.youtube.com/channel/${ch.id}`,
+          aboutUrl: `https://www.youtube.com/channel/${ch.id}/about`,
+          subsRaw,
+          subs: subsRaw.toLocaleString(),
+          avgViewsRaw,
+          avgViews: avgViewsRaw.toLocaleString(),
+          niche: topicQuery,
+          email: foundEmails[0] || "",
+          sampleVideo: sampleVideoByChannel[ch.id] || ""
+        };
+      });
+
+      // Sort closest to 50K–150K sweet spot first so highest-value targets appear at top
+      creators.sort((a, b) => {
+        const scoreA = a.subsRaw >= 50000 && a.subsRaw <= 150000 ? 0 : 1;
+        const scoreB = b.subsRaw >= 50000 && b.subsRaw <= 150000 ? 0 : 1;
+        if (scoreA !== scoreB) return scoreA - scoreB;
+        return b.avgViewsRaw - a.avgViewsRaw;
+      });
+
+      return { creators, nextPageToken: pageToken };
     }
 
     function handleSearchSubmit(e) {
@@ -2440,7 +2868,10 @@
 
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs flex items-center justify-between gap-2">
                 <span class="text-slate-500">Business Email:</span>
-                <span class="font-mono text-slate-800 truncate">${item.email ? escapeHtml(item.email) : "Enter in Gmail if needed"}</span>
+                ${item.email
+                  ? `<span class="font-mono text-slate-800 truncate">${escapeHtml(item.email)}</span>`
+                  : `<a href="${escapeHtml(item.aboutUrl || (item.url + '/about'))}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">Open YouTube About Page &rarr;</a>`
+                }
               </div>
 
               ${item.sampleVideo ? `
@@ -2453,6 +2884,9 @@
               <button type="button" onclick="handleCardSend(${index})" class="flex-1 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white shadow-2xs transition">
                 Send Pitch in Gmail
               </button>
+              <a href="${escapeHtml(item.aboutUrl || (item.url + '/about'))}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
+                About
+              </a>
               <button type="button" onclick="openPreviewForResult(${index})" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
                 Preview
               </button>
